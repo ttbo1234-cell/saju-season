@@ -752,6 +752,14 @@
     letter-spacing:-.01em;
     text-align:left;
   }
+  /* ---------- 무료 화면 자주 묻는 질문 · 이용 안내 ---------- */
+  .faq-card{margin-top:14px;}
+  .faq-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .faq-item{padding:13px 14px;border-radius:14px;background:var(--fill);border:1px solid var(--line);}
+  .faq-q{display:flex;align-items:flex-start;gap:8px;margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.5;color:var(--text);}
+  .faq-qmark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:12px;font-weight:800;line-height:1;}
+  .faq-a{margin:0;font-size:14px;line-height:1.7;color:var(--text);}
+  .faq-a strong{font-weight:800;color:var(--text);}
   .report-tools .tool-row{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
   .report-tools .tool-note{margin:10px 0 0;font-size:12.5px;color:var(--quiet);line-height:1.6;}
   .btn.is-done{background:var(--key);border-color:var(--key);color:var(--on-key);}
@@ -1028,6 +1036,27 @@
           </li>
         </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
+      </div>
+    </section>
+    <section class="card faq-card" aria-label="자주 묻는 질문 · 이용 안내">
+      <h2 class="card-title">자주 묻는 질문 · 이용 안내</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>유료 링크는 언제까지 볼 수 있나요?</span></p>
+          <p class="faq-a">받으신 날 기준 <strong>오늘·어제 최대 2일간</strong> 다시 열 수 있습니다. 기간이 지나기 전에 심화 화면에서 <strong>파일 저장</strong>이나 <strong>전체 복사</strong>를 해 두시면 기한 없이 소장하실 수 있어요.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>한 번 결제하면 다른 질문도 다시 볼 수 있나요?</span></p>
+          <p class="faq-a">네! 유효 기간(최대 2일) 안에는 <strong>같은 생년월일</strong>로 다른 질문이나 직접 입력 질문을 바꿔도 추가 결제 없이 바로 열립니다. (다른 분 생년월일 조회는 별도 신청)</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>송금 후 바로 보기 링크는 어떻게 받나요?</span></p>
+          <p class="faq-a">위 <strong>카카오페이 송금</strong> 후 <strong>카톡으로 바로 보기 링크 받기</strong> 버튼을 눌러 성함·생년월일을 보내 주시면 1:1 오픈채팅으로 전용 링크를 드립니다.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>입력한 내 정보는 어딘가에 저장되나요?</span></p>
+          <p class="faq-a">아니요. 서버에 저장되지 않으며 지금 쓰시는 기기 안에서만 계산됩니다. ‘입력 기록 지우기’로 언제든 비울 수 있어요.</p>
+        </div>
       </div>
     </section>
   </section>
@@ -3126,6 +3155,44 @@
   var state = {gender:'남', q:'money', birth:'', last:null, facts:null, step:'input', p2Gender:'남'};
   /* 유료 심화 잠금: 정식 오픈 전에는 결제 없이 유료 리포트 화면·내용을 열지 않는다. */
   var PAID_UNLOCKED = false;
+  /* ---------- 유료 링크(?b=&c=) 잠금 해제 상태 ----------
+     유효 기간(오늘·어제) 안에는 같은 생년월일로 질문·성함·제3자 정보를 바꿔도 유료 리포트를 다시 연다. */
+  var unlockedBirth = '';
+  var unlockedCode = '';
+  function loadSavedUnlock(){
+    var raw = getLS('sc.unlock');
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      if (o && typeof o.birth === 'string' && typeof o.code === 'string' && validBirth(o.birth) && /^\d{6}$/.test(o.code)) return o;
+    } catch(e){}
+    return null;
+  }
+  function unlockIsValidFor(birth){
+    if (!unlockedBirth || !unlockedCode) return false;
+    if (!birth || birth !== unlockedBirth) return false;
+    return SC.isValidUnlockCode(unlockedBirth, unlockedCode);
+  }
+  function saveUnlock(birth, code){
+    unlockedBirth = birth || '';
+    unlockedCode = code || '';
+    if (unlockedBirth && unlockedCode) setLS('sc.unlock', JSON.stringify({birth: unlockedBirth, code: unlockedCode}));
+  }
+  function clearUnlock(){
+    unlockedBirth = '';
+    unlockedCode = '';
+    removeLS('sc.unlock');
+  }
+  function syncGoButton(){
+    if (!el.goFree) return;
+    var b = el.fBirth ? el.fBirth.value : '';
+    el.goFree.textContent = unlockIsValidFor(b) ? '심화 리포트 보기' : '무료 풀이 보기';
+  }
+  function refreshUnlockState(){
+    if ((unlockedBirth || unlockedCode) && !unlockIsValidFor(unlockedBirth)) resetPaidLock();
+    else syncGoButton();
+  }
+  /* ---------- 잠금 해제 상태 끝 ---------- */
   var SECOND_TITLE_LOVE = '상대방 정보 (선택 · 입력 시 두 사람 궁합 대조)';
   var SECOND_TITLE_CHILD = '자녀 정보 (선택 · 입력 시 부모-자녀 대조 & 나이 맞춤 진로)';
 
@@ -3149,7 +3216,7 @@
   }
   var RESET_LS_KEYS = [
     'sc.p.name', 'sc.p.gender', 'sc.p.birth', 'sc.p.hour', 'sc.p.q', 'sc.p.qtext',
-    'sc.p2.name', 'sc.p2.gender', 'sc.p2.birth', 'sc.p2.hour', 'sc.last'
+    'sc.p2.name', 'sc.p2.gender', 'sc.p2.birth', 'sc.p2.hour', 'sc.last', 'sc.unlock'
   ];
 
   function loadSavedProfile(){
@@ -3346,7 +3413,11 @@
           if (which !== 'd') rebuildBirthDays(pr, sel.d.value);
           var s = syncBirth(pr);
           setLS(pr === 'fBirth' ? 'sc.p.birth' : 'sc.p2.birth', s);
-          resetPaidLock();
+          /* 본인 생년월일이 잠금 해제된 날짜와 다르면 잠그고, 같으면 유료 잠금을 유지한다 */
+          if (pr === 'fBirth'){
+            if (s && !unlockIsValidFor(s)) resetPaidLock();
+            else syncGoButton();
+          }
         }
         sel.y.addEventListener('change', function(){ changed('y'); });
         sel.m.addEventListener('change', function(){ changed('m'); });
@@ -4239,8 +4310,10 @@
   /* ---------- 유료 리포트 잠금 ---------- */
   function resetPaidLock(){
     PAID_UNLOCKED = false;
+    clearUnlock();
     if (el.paidBody) el.paidBody.innerHTML = '';
     if (el.viewPaid) el.viewPaid.hidden = true;
+    syncGoButton();
   }
   /* 원클릭 '입력 기록 지우기': sc.* 저장 키를 모두 비우고 빈 입력 화면으로 되돌린다 */
   function resetAll(){
@@ -4318,16 +4391,22 @@
     setLS('sc.last', JSON.stringify(pr));
     state.last = pr;
     el.sampleHint.hidden = true;
-    /* 새 프로필로 다시 계산하면 이전에 링크로 연 유료 화면도 다시 잠근다 */
-    resetPaidLock();
+    /* 같은 생년월일이고 입장 코드가 유효 기간(오늘·어제) 안이면 질문·성함·제3자 정보를 바꿔도 유료 심화를 그대로 연다.
+       다른 생년월일로 바꿨거나 기간이 지났으면 잠그고 무료 맛보기로 보낸다. */
+    if (unlockIsValidFor(pr.birth)){
+      PAID_UNLOCKED = true;
+    } else {
+      resetPaidLock();
+    }
     renderAll(pr);
-    setStep(target === 'paid' ? 'free' : target);
+    if (PAID_UNLOCKED) setStep('paid');
+    else setStep(target === 'paid' ? 'free' : target);
     return true;
   }
 
   function go(step){
     if (step === 'paid' && !PAID_UNLOCKED) step = 'free';
-    if (step === 'input'){ setStep('input'); return; }
+    if (step === 'input'){ setStep('input'); syncGoButton(); return; }
     if (state.last && state.facts){
       setStep(step);
     } else {
@@ -4348,13 +4427,13 @@
       saveProfile(s);
       el.sampleHint.hidden = true;
       clearError();
-      resetPaidLock();
+      refreshUnlockState();
     });
   });
-  el.fName.addEventListener('input', function(){ setLS('sc.p.name', el.fName.value.trim()); resetPaidLock(); });
-  el.fHour.addEventListener('change', function(){ setLS('sc.p.hour', el.fHour.value); resetPaidLock(); });
+  el.fName.addEventListener('input', function(){ setLS('sc.p.name', el.fName.value.trim()); refreshUnlockState(); });
+  el.fHour.addEventListener('change', function(){ setLS('sc.p.hour', el.fHour.value); refreshUnlockState(); });
   Array.prototype.forEach.call(el.fGender.querySelectorAll('.segbtn'), function(b){
-    b.addEventListener('click', function(){ setGender(b.getAttribute('data-g')); setLS('sc.p.gender', state.gender); resetPaidLock(); });
+    b.addEventListener('click', function(){ setGender(b.getAttribute('data-g')); setLS('sc.p.gender', state.gender); refreshUnlockState(); });
   });
   Array.prototype.forEach.call(el.qchips.querySelectorAll('.chip'), function(b){
     b.addEventListener('click', function(){
@@ -4363,7 +4442,7 @@
       setLS('sc.p.q', state.q);
       setLS('sc.p.qtext', '');
       clearError();
-      resetPaidLock();
+      refreshUnlockState();
     });
   });
   el.fQText.addEventListener('input', function(){
@@ -4371,13 +4450,13 @@
     if (v){ setQ('custom'); setLS('sc.p.q', 'custom'); }
     else { setLS('sc.p.q', state.q === 'custom' ? 'money' : state.q); if (state.q === 'custom') setQ('money'); }
     setLS('sc.p.qtext', v);
-    resetPaidLock();
+    refreshUnlockState();
   });
-  if (el.sName) el.sName.addEventListener('input', function(){ setLS('sc.p2.name', el.sName.value.trim()); resetPaidLock(); });
-  if (el.sHour) el.sHour.addEventListener('change', function(){ setLS('sc.p2.hour', el.sHour.value); resetPaidLock(); });
+  if (el.sName) el.sName.addEventListener('input', function(){ setLS('sc.p2.name', el.sName.value.trim()); refreshUnlockState(); });
+  if (el.sHour) el.sHour.addEventListener('change', function(){ setLS('sc.p2.hour', el.sHour.value); refreshUnlockState(); });
   if (el.sGender){
     Array.prototype.forEach.call(el.sGender.querySelectorAll('.segbtn'), function(b){
-      b.addEventListener('click', function(){ setSecondGender(b.getAttribute('data-g')); setLS('sc.p2.gender', state.p2Gender); resetPaidLock(); });
+      b.addEventListener('click', function(){ setSecondGender(b.getAttribute('data-g')); setLS('sc.p2.gender', state.p2Gender); refreshUnlockState(); });
     });
   }
   el.goFree.addEventListener('click', function(){ tryCompute('free'); });
@@ -4473,11 +4552,13 @@
     state.last = pr;
     el.sampleHint.hidden = true;
     clearError();
-    resetPaidLock();
-    renderAll(pr);
+    /* 유료 링크의 생년월일·코드를 기억해 두고 sc.unlock에도 저장한다(같은 생년월일이면 기간 내 다시 열림) */
+    saveUnlock(b, c);
     PAID_UNLOCKED = true;
-    renderPaidReport();
+    el.paidBody.innerHTML = '';
+    renderAll(pr);
     setStep('paid');
+    syncGoButton();
     return true;
   }
 
@@ -4485,6 +4566,14 @@
   (function init(){
     initBirthSelects();
     if (tryDirectLink()) return;
+    /* 저장된 잠금 해제(sc.unlock): 코드가 오늘·어제 기준으로 아직 유효할 때만 복원한다 */
+    var u = loadSavedUnlock();
+    if (u && SC.isValidUnlockCode(u.birth, u.code)){
+      unlockedBirth = u.birth;
+      unlockedCode = u.code;
+    } else if (getLS('sc.unlock') !== null){
+      removeLS('sc.unlock');
+    }
     var saved = loadSavedProfile();
     var last = null;
     try { last = JSON.parse(getLS('sc.last') || 'null'); } catch(e){ last = null; }
@@ -4498,14 +4587,27 @@
       el.sampleHint.hidden = true;
       if (last){
         state.last = last;
+        if (unlockIsValidFor(last.birth)) PAID_UNLOCKED = true;
         renderAll(last);
       }
+    }
+    /* 같은 생년월일의 마지막 프로필이 있고 입장 코드가 유효하면 곧바로 심화 리포트를 연다 */
+    if (PAID_UNLOCKED && state.facts && state.last && unlockIsValidFor(state.last.birth)){
+      syncGoButton();
+      setStep('paid');
+      return;
+    }
+    /* 현재 생년월일이 잠금 해제된 날짜와 다르거나 유효 기간이 지났으면 잠그고 sc.unlock도 지운다 */
+    if (unlockedBirth || unlockedCode){
+      var curBirth = state.last ? state.last.birth : (el.fBirth ? el.fBirth.value : '');
+      if (!unlockIsValidFor(curBirth)) resetPaidLock();
     }
     var step = getSS('sc.step');
     if (step !== 'input' && step !== 'free') step = null;
     if (step && step !== 'input' && !state.last) step = 'input';
     if (!step) step = state.last ? 'free' : 'input';
     setStep(step);
+    syncGoButton();
   })();
 })();
 </script>
