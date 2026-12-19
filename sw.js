@@ -1,6 +1,6 @@
 /* 내 인생의 계절을 읽다 — PWA 서비스 워커 (오프라인 열람용)
    정적 파일만 캐시합니다. 방문자의 입력값·사주 결과는 어디에도 전송·저장하지 않습니다. */
-var CACHE_NAME = 'saju-season-web-v6';
+var CACHE_NAME = 'saju-season-web-v7';
 var PRECACHE = [
   './',
   './index.html',
@@ -10,6 +10,14 @@ var PRECACHE = [
   './icon-512.png',
   './apple-touch-icon.png'
 ];
+
+/* HTML 문서(페이지 이동·index.html 직접 요청)인지 판별 */
+function isHtmlRequest(req, url){
+  if (req.mode === 'navigate') return true;
+  if (req.destination === 'document') return true;
+  var path = url.pathname;
+  return path.charAt(path.length - 1) === '/' || path.slice(-10) === 'index.html';
+}
 
 self.addEventListener('install', function(event){
   event.waitUntil(
@@ -40,13 +48,17 @@ self.addEventListener('fetch', function(event){
   /* 다른 사이트(예: 카카오페이 송금 링크)는 건드리지 않습니다. */
   if (url.origin !== self.location.origin) return;
 
-  /* 페이지 이동은 네트워크 우선, 끊겼을 때만 캐시로 엽니다. */
-  if (req.mode === 'navigate') {
+  /* HTML·페이지 이동은 네트워크 우선.
+     HTTP 캐시도 건너뛰고(no-store) 항상 최신 HTML을 받아 캐시에 넣으며,
+     네트워크가 끊겼을 때만 캐시로 엽니다. */
+  if (isHtmlRequest(req, url)) {
     event.respondWith(
-      fetch(req)
+      fetch(req, {cache: 'no-store'})
         .then(function(res){
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(cache){ cache.put(req, copy); });
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function(cache){ cache.put(req, copy); });
+          }
           return res;
         })
         .catch(function(){
