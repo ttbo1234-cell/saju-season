@@ -241,6 +241,28 @@
     line-height:1.55;
     text-wrap:balance;
   }
+  /* 타이틀 바로 아래 핵심 행동 문구 3줄 (라이트·다크 모두 또렷하게) */
+  .masthead .creed{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    margin:10px auto 4px;
+    padding:11px 17px 11px 15px;
+    max-width:100%;
+    text-align:left;
+    background:var(--fill);
+    border:1px solid var(--line-2);
+    border-left:3px solid var(--key);
+    border-radius:12px;
+    color:var(--text);
+    font-size:15.5px;
+    font-weight:600;
+    line-height:1.62;
+    letter-spacing:-.01em;
+    box-shadow:var(--shadow-soft);
+  }
+  .masthead .creed span{display:block;}
   /* ---------- steps ---------- */
   .steps{
     position:sticky;
@@ -997,6 +1019,11 @@
 </svg>
     </div>
     <h1>내 인생의 계절을 읽다</h1>
+    <p class="creed">
+      <span>모르는 것보다 아는 것이 낫고</span>
+      <span>알고 있다면 행동해야 하고</span>
+      <span>바뀌길 바라지 말고 바꾸셔야 합니다.</span>
+    </p>
     <p class="sub">태어난 날의 계절과 고유의 결을 짚어보는 인생 상담</p>
   </header>
 
