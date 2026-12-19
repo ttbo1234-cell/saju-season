@@ -594,6 +594,7 @@
   .price-now small{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:12.5px;font-weight:700;color:var(--quiet);margin-right:5px;letter-spacing:0;}
   a.btn.block{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.35;}
   .pay-note{margin:10px 0 12px;font-size:13px;color:var(--quiet);line-height:1.6;text-align:center;}
+  .pay-note b{color:var(--text);font-weight:600;}
   /* ---------- 입장 코드 잠금 해제 ---------- */
   .unlock-divider{border:0;border-top:1px solid var(--line);margin:16px 0 14px;}
   .unlock-title{margin:0 0 10px;font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:16px;font-weight:700;letter-spacing:-.012em;line-height:1.45;text-align:center;}
@@ -760,6 +761,7 @@
   .footer-text:last-child{margin-bottom:0;}
   .footer-text strong{color:var(--text);font-weight:600;}
   .footer-line{margin:10px 0 0;font-size:12px;color:var(--quiet);text-align:center;letter-spacing:.01em;}
+  .footer-line a{color:var(--text);text-decoration:underline;text-underline-offset:2px;}
 </style>
 </head>
 <body>
@@ -953,7 +955,8 @@
           <span class="price-now"><small>지인 체험가</small>9,900원</span>
         </div>
         <a class="btn key block" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이로 송금하기 (9,900원)</a>
-        <p class="pay-note">송금 후 말씀해 주시면 맞춤 심화 리포트를 열어 드립니다.</p>
+        <a class="btn block" href="https://open.kakao.com/o/sqHKL81i" style="margin-top:8px;">💬 카톡으로 입장 코드 받기</a>
+        <p class="pay-note">송금 후 위 <b>카톡 버튼</b>으로 <b>성함·생년월일</b>을 보내 주시면, 확인 즉시 6자리 입장 코드를 드립니다.</p>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
         <div class="unlock-box" aria-label="입장 코드 입력">
           <hr class="unlock-divider">
@@ -993,6 +996,7 @@
     </div>
   </details>
   <p class="footer-line">개인정보 미저장 원칙 · 문의 안내</p>
+  <p class="footer-line">카카오톡 오픈채팅 문의 · 입장 코드 받기: <a href="https://open.kakao.com/o/sqHKL81i">open.kakao.com/o/sqHKL81i</a></p>
 </footer>
 
 <script>
