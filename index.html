@@ -645,13 +645,6 @@
     .btn.free-detail-toggle:hover{background:var(--accent-soft);border-color:var(--accent-hover);}
   }
   .free-detail-toggle{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;letter-spacing:-.01em;}
-  /* ---------- 입장 코드 잠금 해제 ---------- */
-  .unlock-field{margin-bottom:10px;}
-  .unlock-field label{font-size:14px;font-weight:700;color:var(--text);}
-  .unlock-field input{text-align:center;font-size:20px;font-weight:700;letter-spacing:.28em;font-variant-numeric:tabular-nums;padding-left:calc(12px + .28em);background:var(--card);}
-  .unlock-field input::placeholder{font-size:15px;font-weight:600;letter-spacing:0;}
-  .unlock-box .form-error{text-align:center;margin:10px 0 0;}
-
   .yearrows{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
   .yr{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
   .yr-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;}
@@ -1011,20 +1004,9 @@
             <a class="btn key block pay-big" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이 송금하기 (9,900원)</a>
           </li>
           <li class="pay-step">
-            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">2</span><h3 class="pay-step-title">카톡으로 입장 코드 받기</h3></div>
-            <a class="btn block pay-big" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 입장 코드 받기</a>
-            <p class="pay-highlight">송금 후 이 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주세요</p>
-          </li>
-          <li class="pay-step">
-            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">3</span><h3 class="pay-step-title">6자리 입장 코드 입력</h3></div>
-            <div class="unlock-box" aria-label="입장 코드 입력">
-              <div class="field unlock-field">
-                <label for="unlockCode">카톡으로 받으신 6자리 숫자</label>
-                <input id="unlockCode" type="text" inputmode="numeric" maxlength="6" placeholder="입장 코드 6자리" autocomplete="off">
-              </div>
-              <button type="button" class="btn key block pay-big" id="unlockBtn">유료 리포트 열기</button>
-              <p class="form-error" id="unlockError" hidden></p>
-            </div>
+            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">2</span><h3 class="pay-step-title">카톡으로 바로 보기 링크 받기</h3></div>
+            <a class="btn block pay-big" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 바로 보기 링크 받기</a>
+            <p class="pay-highlight">송금 후 이 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주시면 바로 열리는 링크를 드립니다</p>
           </li>
         </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
@@ -1052,11 +1034,11 @@
         <dt>고객센터</dt><dd>추후 표기</dd>
       </dl>
       <p class="footer-text"><strong>개인정보 안내</strong> — 이름·생년월일시·질문 등 입력하신 내용은 서버로 전송하거나 서버에 저장하지 않습니다. 사주 계산은 방문하신 기기의 브라우저에서만 이뤄지며, 편의를 위해 입력값은 그 브라우저의 저장소에만 임시 보관됩니다. 브라우저 데이터를 지우면 함께 사라지며, 저장하신 리포트 파일은 내 기기에만 남습니다.</p>
-      <p class="footer-text"><strong>이용약관 · 결제 안내</strong> — 정식 결제(PG) 오픈 시 이용약관·환불 정책을 이곳에 게시합니다. 현재 유료 심화 리포트는 카카오페이 송금 링크로 접수하고, 발급받은 6자리 입장 코드로 여는 방식입니다.</p>
+      <p class="footer-text"><strong>이용약관 · 결제 안내</strong> — 정식 결제(PG) 오픈 시 이용약관·환불 정책을 이곳에 게시합니다. 현재 유료 심화 리포트는 카카오페이 송금 링크로 접수하고, 성함·생년월일 확인 후 카카오톡으로 보내드리는 바로 보기 링크로 여는 방식입니다.</p>
     </div>
   </details>
   <p class="footer-line">개인정보 미저장 원칙 · 문의 안내</p>
-  <p class="footer-line">카카오톡 오픈채팅 문의 · 입장 코드 받기: <a href="https://open.kakao.com/o/sqHKL81i">open.kakao.com/o/sqHKL81i</a></p>
+  <p class="footer-line">카카오톡 오픈채팅 문의 · 바로 보기 링크 받기: <a href="https://open.kakao.com/o/sqHKL81i">open.kakao.com/o/sqHKL81i</a></p>
 </footer>
 
 <script>
@@ -2680,10 +2662,7 @@
     sName: document.getElementById('sName'),
     sGender: document.getElementById('sGender'),
     sBirth: document.getElementById('sBirth'),
-    sHour: document.getElementById('sHour'),
-    unlockCode: document.getElementById('unlockCode'),
-    unlockBtn: document.getElementById('unlockBtn'),
-    unlockError: document.getElementById('unlockError')
+    sHour: document.getElementById('sHour')
   };
 
   var SAMPLES = {
@@ -3790,25 +3769,16 @@
     }
     state.facts = p;
     el.freeBody.innerHTML = freeHTML(p);
-    /* 유료 심화는 잠금 상태: 입장 코드로 풀기 전에는 유료 리포트를 DOM에 만들지 않는다 */
+    /* 유료 심화는 잠금 상태: 직행 링크로 풀기 전에는 유료 리포트를 DOM에 만들지 않는다 */
     el.paidBody.innerHTML = '';
     if (PAID_UNLOCKED) renderPaidReport();
   }
 
-  /* ---------- 유료 리포트 잠금·입장 코드 해제 ---------- */
-  var UNLOCK_ERR_MSG = '코드가 맞지 않아요. 받으신 6자리 숫자를 다시 확인해 주세요.';
-  function clearUnlockError(){
-    if (el.unlockError){ el.unlockError.textContent = ''; el.unlockError.hidden = true; }
-  }
-  function showUnlockError(msg){
-    if (el.unlockError){ el.unlockError.textContent = msg; el.unlockError.hidden = false; }
-  }
+  /* ---------- 유료 리포트 잠금 ---------- */
   function resetPaidLock(){
     PAID_UNLOCKED = false;
     if (el.paidBody) el.paidBody.innerHTML = '';
     if (el.viewPaid) el.viewPaid.hidden = true;
-    if (el.unlockCode) el.unlockCode.value = '';
-    clearUnlockError();
   }
   /* 원클릭 '입력 기록 지우기': sc.* 저장 키를 모두 비우고 빈 입력 화면으로 되돌린다 */
   function resetAll(){
@@ -3824,7 +3794,6 @@
     state.p2Gender = '남';
     resetPaidLock();
     clearError();
-    clearUnlockError();
     fillForm({name:'', gender:'남', birth:'', hour:'unknown', q:'money', qtext:''});
     /* 저장된 옛 프로필을 복원하며 덧붙였을 수 있는 범위 밖 년도 선택지를 정리한다 */
     ['fBirth', 'sBirth'].forEach(function(prefix){
@@ -3858,32 +3827,8 @@
     } catch(e){}
     return true;
   }
-  function unlockBirthStr(){
-    var p = state.facts;
-    if (p){
-      if (p.birth) return String(p.birth);
-      if (p.birthY && p.birthM && p.birthD) return p.birthY + '-' + pad2(p.birthM) + '-' + pad2(p.birthD);
-    }
-    return state.last && state.last.birth ? String(state.last.birth) : '';
-  }
-  function attemptUnlock(){
-    var birth = unlockBirthStr();
-    var raw = el.unlockCode ? String(el.unlockCode.value || '') : '';
-    var code = raw.replace(/\s+/g, '');
-    if (!state.facts || !SC.isValidUnlockCode(birth, code)){
-      showUnlockError(UNLOCK_ERR_MSG);
-      return false;
-    }
-    clearUnlockError();
-    PAID_UNLOCKED = true;
-    renderPaidReport();
-    setStep('paid');
-    try { window.scrollTo(0, 0); } catch(e){}
-    return true;
-  }
-
   function setStep(step){
-    /* 유료 리포트 화면은 입장 코드로 잠금을 푼 경우에만 연다 */
+    /* 유료 리포트 화면은 직행 링크로 잠금을 푼 경우에만 연다 */
     if (step === 'paid' && !(PAID_UNLOCKED && state.facts)) step = 'free';
     state.step = step;
     el.viewInput.hidden = step !== 'input';
@@ -3911,7 +3856,7 @@
     setLS('sc.last', JSON.stringify(pr));
     state.last = pr;
     el.sampleHint.hidden = true;
-    /* 새 프로필로 다시 계산하면 이전에 받은 입장 코드도 다시 잠근다 */
+    /* 새 프로필로 다시 계산하면 이전에 링크로 연 유료 화면도 다시 잠근다 */
     resetPaidLock();
     renderAll(pr);
     setStep(target === 'paid' ? 'free' : target);
@@ -3973,17 +3918,6 @@
       b.addEventListener('click', function(){ setSecondGender(b.getAttribute('data-g')); setLS('sc.p2.gender', state.p2Gender); resetPaidLock(); });
     });
   }
-  if (el.unlockBtn) el.unlockBtn.addEventListener('click', function(){ attemptUnlock(); });
-  if (el.unlockCode){
-    el.unlockCode.addEventListener('input', function(){
-      var v = String(el.unlockCode.value || '').replace(/[^0-9]/g, '').slice(0, 6);
-      if (v !== el.unlockCode.value) el.unlockCode.value = v;
-      clearUnlockError();
-    });
-    el.unlockCode.addEventListener('keydown', function(e){
-      if (e && (e.key === 'Enter' || e.keyCode === 13)){ if (e.preventDefault) e.preventDefault(); attemptUnlock(); }
-    });
-  }
   el.goFree.addEventListener('click', function(){ tryCompute('free'); });
   document.addEventListener('click', function(e){
     var t = e.target;
@@ -4008,7 +3942,7 @@
   });
 
   /* ---------- 원클릭 직행 링크: ?b=YYYY-MM-DD&c=XXXXXX ----------
-     카톡으로 받은 링크를 누르면 코드 입력 없이 곧바로 유료 리포트를 연다.
+     카톡으로 받은 링크를 누르면 곧바로 유료 리포트를 연다.
      b가 유효한 생년월일이고 c가 그 생년월일의 오늘·어제(한국시간) 코드와 맞을 때만 해제한다. */
   function readDirectLinkParams(){
     var q = '';
