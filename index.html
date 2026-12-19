@@ -2641,7 +2641,7 @@
     ex2: {name:'예시 손님', gender:'남', birth:'1990-11-08', hour:'7', q:'career', qtext:''}
   };
 
-  var state = {gender:'남', q:'money', last:null, facts:null, step:'input', p2Gender:'남'};
+  var state = {gender:'남', q:'money', birth:'', last:null, facts:null, step:'input', p2Gender:'남'};
   /* 유료 심화 잠금: 정식 오픈 전에는 결제 없이 유료 리포트 화면·내용을 열지 않는다. */
   var PAID_UNLOCKED = false;
   var SECOND_TITLE_LOVE = '상대방 정보 (선택 · 입력 시 두 사람 궁합 대조)';
@@ -3890,9 +3890,88 @@
     else if (act === 'copyReport') handleCopyReport(t);
   });
 
+  /* ---------- 원클릭 직행 링크: ?b=YYYY-MM-DD&c=XXXXXX ----------
+     카톡으로 받은 링크를 누르면 코드 입력 없이 곧바로 유료 리포트를 연다.
+     b가 유효한 생년월일이고 c가 그 생년월일의 오늘·어제(한국시간) 코드와 맞을 때만 해제한다. */
+  function readDirectLinkParams(){
+    var q = '';
+    try { q = (typeof window !== 'undefined' && window.location && window.location.search) ? String(window.location.search || '') : ''; } catch(e){ q = ''; }
+    if (!q) return null;
+    if (q.charAt(0) === '?') q = q.slice(1);
+    var out = {}, parts = q.split('&');
+    for (var i = 0; i < parts.length; i++){
+      var part = parts[i];
+      if (!part) continue;
+      var eq = part.indexOf('=');
+      var k = eq >= 0 ? part.slice(0, eq) : part;
+      var v = eq >= 0 ? part.slice(eq + 1) : '';
+      try { k = decodeURIComponent(k.replace(/\+/g, ' ')); } catch(e){}
+      try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch(e){}
+      if (!Object.prototype.hasOwnProperty.call(out, k)) out[k] = v;
+    }
+    return out;
+  }
+  function linkHourValue(h){
+    h = String(h === undefined || h === null ? '' : h);
+    return /^(?:[0-9]|1[01])$/.test(h) ? h : 'unknown';
+  }
+  function linkQuestionKey(q, qtext){
+    q = String(q === undefined || q === null ? '' : q);
+    if (q === 'custom') return qtext ? 'custom' : 'money';
+    for (var i = 0; i < SC.QUESTIONS.length; i++){ if (SC.QUESTIONS[i].key === q) return q; }
+    return qtext ? 'custom' : 'money';
+  }
+  function profileForDirectLink(b){
+    var saved = loadSavedProfile();
+    var last = null;
+    try { last = JSON.parse(getLS('sc.last') || 'null'); } catch(e){ last = null; }
+    if (last && (!last.birth || !validBirth(last.birth))) last = null;
+    if (last && last.p2 && last.p2.birth && !validBirth(last.p2.birth)) last.p2 = null;
+    var base = saved || last || {};
+    var qtext = String(base.qtext || '');
+    var p2raw = base.p2 || {};
+    return {
+      name: base.name || '',
+      gender: base.gender === '여' ? '여' : '남',
+      birth: b,
+      hour: linkHourValue(base.hour),
+      q: linkQuestionKey(base.q, qtext),
+      qtext: qtext,
+      p2: {
+        name: p2raw.name || '',
+        gender: p2raw.gender === '여' ? '여' : '남',
+        birth: validBirth(p2raw.birth) ? p2raw.birth : '',
+        hour: linkHourValue(p2raw.hour)
+      }
+    };
+  }
+  function tryDirectLink(){
+    var params = readDirectLinkParams();
+    if (!params || !params.b || !params.c) return false;
+    var b = String(params.b), c = String(params.c).replace(/\s+/g, '');
+    if (!validBirth(b) || !/^\d{6}$/.test(c)) return false;
+    if (!SC.isValidUnlockCode(b, c)) return false;
+    var pr = profileForDirectLink(b);
+    pr.name = pr.name || '손님';
+    state.birth = b;
+    fillForm(pr);
+    saveProfile(pr);
+    setLS('sc.last', JSON.stringify(pr));
+    state.last = pr;
+    el.sampleHint.hidden = true;
+    clearError();
+    resetPaidLock();
+    renderAll(pr);
+    PAID_UNLOCKED = true;
+    renderPaidReport();
+    setStep('paid');
+    return true;
+  }
+
   /* ---------- 시작 ---------- */
   (function init(){
     initBirthSelects();
+    if (tryDirectLink()) return;
     var saved = loadSavedProfile();
     var last = null;
     try { last = JSON.parse(getLS('sc.last') || 'null'); } catch(e){ last = null; }
