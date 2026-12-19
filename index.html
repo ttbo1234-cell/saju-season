@@ -629,9 +629,6 @@
   section.card[aria-label="유료 심화 신청"]{box-shadow:0 0 0 1.5px var(--key),0 10px 26px rgba(91,112,93,.14);}
   .pay-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px;}
   .pay-step{background:var(--fill);border:1px solid var(--line-2);border-radius:16px;padding:14px;}
-  .pay-step-head{display:flex;align-items:center;gap:9px;margin:0 0 10px;}
-  .pay-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:16px;font-weight:800;line-height:1;letter-spacing:0;}
-  .pay-step-title{margin:0;font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:18px;font-weight:700;letter-spacing:-.012em;line-height:1.35;color:var(--text);}
   .pricebox{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:12px 10px;border-radius:14px;background:var(--accent-soft);border:1.5px solid var(--accent);}
   .price-old{font-size:15px;font-weight:700;color:var(--quiet);text-decoration:line-through;}
   .price-arrow{font-size:15px;font-weight:700;color:var(--quiet);}
@@ -639,7 +636,13 @@
   .price-now small{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;font-weight:800;color:var(--accent-ink);margin-right:6px;letter-spacing:0;}
   a.btn.block{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.35;}
   .btn.pay-big{min-height:56px;font-size:17.5px;font-weight:800;letter-spacing:-.015em;}
-  .pay-highlight{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--accent-ink);font-size:17px;font-weight:800;line-height:1.5;text-align:center;letter-spacing:-.01em;}
+  .btn.key-outline{background:var(--card);border:1.5px solid var(--key);color:var(--key);font-weight:800;}
+  .pay-highlight .btn.key-outline{min-height:56px;font-size:17.5px;letter-spacing:-.015em;}
+  @media (hover:hover){
+    .btn.key-outline:hover{background:var(--key);border-color:var(--key);color:var(--on-key);}
+  }
+  .pay-highlight{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:16px;padding:14px;color:var(--accent-ink);font-size:17px;font-weight:800;line-height:1.5;text-align:center;letter-spacing:-.01em;}
+  .pay-guide{margin:0 0 12px;}
   .pay-highlight strong{font-weight:800;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;}
   @media (hover:hover){
     .btn.free-detail-toggle:hover{background:var(--accent-soft);border-color:var(--accent-hover);}
@@ -995,7 +998,6 @@
         <h2 class="card-title pay-title">궁금한 점은 유료 심화에서 이어서 풀어 드립니다</h2>
         <ol class="pay-steps">
           <li class="pay-step">
-            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">1</span><h3 class="pay-step-title">카카오페이로 송금하기</h3></div>
             <div class="pricebox" role="group" aria-label="가격 안내 — 정가 19,000원, 지인 오픈가 9,900원">
               <s class="price-old">정가 19,000원</s>
               <span class="price-arrow" aria-hidden="true">→</span>
@@ -1003,10 +1005,9 @@
             </div>
             <a class="btn key block pay-big" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이 송금하기 (9,900원)</a>
           </li>
-          <li class="pay-step">
-            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">2</span><h3 class="pay-step-title">카톡으로 바로 보기 링크 받기</h3></div>
-            <a class="btn block pay-big" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 바로 보기 링크 받기</a>
-            <p class="pay-highlight">송금 후 이 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주시면 바로 열리는 링크를 드립니다</p>
+          <li class="pay-step pay-highlight">
+            <p class="pay-guide">송금 후 아래 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주시면 바로 열리는 링크를 드립니다</p>
+            <a class="btn key-outline block" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 바로 보기 링크 받기</a>
           </li>
         </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
