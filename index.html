@@ -206,16 +206,6 @@
     line-height:1.55;
     text-wrap:balance;
   }
-  .epigraph{
-    margin:16px 4px 2px;
-    text-align:center;
-    font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;
-    font-size:15px;
-    line-height:1.7;
-    letter-spacing:-.01em;
-    color:var(--quiet);
-  }
-
   /* ---------- steps ---------- */
   .steps{
     position:sticky;
@@ -315,12 +305,17 @@
   .ghost:active{transform:scale(.97);}
 
   .note{font-size:12.5px;color:var(--quiet);line-height:1.65;margin:10px 0 0;}
-  .footnote{font-size:12.5px;color:var(--quiet);line-height:1.65;margin:14px 6px 0;text-align:center;}
   .hint{font-size:13px;color:var(--quiet);line-height:1.6;margin:0 0 12px;}
 
   /* ---------- inputs ---------- */
-  .samples-label{font-size:12.5px;color:var(--quiet);font-weight:600;margin:0 0 6px;}
   .samples{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+  .sample-fold{margin:14px 0 0;padding-top:4px;border-top:1px solid var(--line);}
+  .sample-fold summary{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--quiet);}
+  .sample-fold summary::-webkit-details-marker{display:none;}
+  .sample-fold summary::after{content:"▾";font-size:11px;line-height:1;transition:transform .18s ease;}
+  .sample-fold[open] summary::after{transform:rotate(180deg);}
+  .sample-fold .samples{margin:6px 0 0;}
+  .sample-fold .hint{margin:8px 0 0;}
   .chip{
     flex:0 0 auto;
     display:inline-flex;
@@ -587,19 +582,28 @@
   .payblock{margin-top:2px;}
   .payblock .pay-title{margin:0 0 12px;}
   section.card[aria-label="유료 심화 신청"]{box-shadow:0 0 0 1.5px var(--key),0 10px 26px rgba(91,112,93,.14);}
-  .pricebox{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
-  .price-old{font-size:14px;font-weight:600;color:var(--quiet);text-decoration:line-through;}
-  .price-arrow{font-size:13px;font-weight:600;color:var(--quiet);}
-  .price-now{font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--text);}
-  .price-now small{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:12.5px;font-weight:700;color:var(--quiet);margin-right:5px;letter-spacing:0;}
+  .pay-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px;}
+  .pay-step{background:var(--fill);border:1px solid var(--line-2);border-radius:16px;padding:14px;}
+  .pay-step-head{display:flex;align-items:center;gap:9px;margin:0 0 10px;}
+  .pay-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:16px;font-weight:800;line-height:1;letter-spacing:0;}
+  .pay-step-title{margin:0;font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:18px;font-weight:700;letter-spacing:-.012em;line-height:1.35;color:var(--text);}
+  .pricebox{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:12px 10px;border-radius:14px;background:var(--accent-soft);border:1.5px solid var(--accent);}
+  .price-old{font-size:15px;font-weight:700;color:var(--quiet);text-decoration:line-through;}
+  .price-arrow{font-size:15px;font-weight:700;color:var(--quiet);}
+  .price-now{font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--accent-ink);}
+  .price-now small{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;font-weight:800;color:var(--accent-ink);margin-right:6px;letter-spacing:0;}
   a.btn.block{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.35;}
-  .pay-note{margin:10px 0 12px;font-size:13px;color:var(--quiet);line-height:1.6;text-align:center;}
-  .pay-note b{color:var(--text);font-weight:600;}
+  .btn.pay-big{min-height:56px;font-size:17.5px;font-weight:800;letter-spacing:-.015em;}
+  .pay-highlight{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--accent-ink);font-size:17px;font-weight:800;line-height:1.5;text-align:center;letter-spacing:-.01em;}
+  .pay-highlight strong{font-weight:800;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;}
+  @media (hover:hover){
+    .btn.free-detail-toggle:hover{background:var(--accent-soft);border-color:var(--accent-hover);}
+  }
+  .free-detail-toggle{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;letter-spacing:-.01em;}
   /* ---------- 입장 코드 잠금 해제 ---------- */
-  .unlock-divider{border:0;border-top:1px solid var(--line);margin:16px 0 14px;}
-  .unlock-title{margin:0 0 10px;font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:16px;font-weight:700;letter-spacing:-.012em;line-height:1.45;text-align:center;}
   .unlock-field{margin-bottom:10px;}
-  .unlock-field input{text-align:center;font-size:20px;font-weight:700;letter-spacing:.28em;font-variant-numeric:tabular-nums;padding-left:calc(12px + .28em);}
+  .unlock-field label{font-size:14px;font-weight:700;color:var(--text);}
+  .unlock-field input{text-align:center;font-size:20px;font-weight:700;letter-spacing:.28em;font-variant-numeric:tabular-nums;padding-left:calc(12px + .28em);background:var(--card);}
   .unlock-field input::placeholder{font-size:15px;font-weight:600;letter-spacing:0;}
   .unlock-box .form-error{text-align:center;margin:10px 0 0;}
 
@@ -824,13 +828,6 @@
         <h2 class="card-title">나의 정보와 궁금한 점</h2>
       </div>
 
-      <div class="samples-label">예시로 먼저 보기</div>
-      <div class="samples" id="samples">
-        <button type="button" class="chip" data-sample="ex1">예시 1 (1985-05-15 10:00 여)</button>
-        <button type="button" class="chip" data-sample="ex2">예시 2 (1990-11-08 14:30 남)</button>
-      </div>
-      <p class="hint" id="sampleHint" hidden></p>
-
       <div class="field">
         <label for="fName">이름 · 닉네임</label>
         <input id="fName" type="text" maxlength="20" placeholder="예: 이름 또는 별명" autocomplete="off">
@@ -939,9 +936,15 @@
       </div>
       <p class="form-error" id="formError" role="alert" hidden></p>
       <button type="button" class="btn key block" id="goFree">무료 풀이 보기</button>
+      <details class="sample-fold" id="sampleFold">
+        <summary>예시로 먼저 보기</summary>
+        <div class="samples" id="samples">
+          <button type="button" class="chip" data-sample="ex1">예시 1 (1985-05-15 10:00 여)</button>
+          <button type="button" class="chip" data-sample="ex2">예시 2 (1990-11-08 14:30 남)</button>
+        </div>
+        <p class="hint" id="sampleHint" hidden></p>
+      </details>
     </div>
-    <p class="epigraph">누구에게나 자기만의 계절이 있습니다.</p>
-    <p class="footnote">양력 기준 · 절기 시각으로 연주·월주를 계산합니다. 일주는 자정에 바뀌며, 자시(23~1시)는 선택한 날짜의 일간으로 봅니다. 대운수는 절입까지의 일수를 3으로 나눠 반올림합니다.</p>
   </section>
 
   <section id="viewFree" class="view" hidden>
@@ -949,25 +952,34 @@
     <section class="card" aria-label="유료 심화 신청">
       <div class="payblock">
         <h2 class="card-title pay-title">궁금한 점은 유료 심화에서 이어서 풀어 드립니다</h2>
-        <div class="pricebox" role="group" aria-label="가격 안내 — 정가 19,000원, 지인 체험가 9,900원">
-          <s class="price-old">정가 19,000원</s>
-          <span class="price-arrow" aria-hidden="true">→</span>
-          <span class="price-now"><small>지인 체험가</small>9,900원</span>
-        </div>
-        <a class="btn key block" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이로 송금하기 (9,900원)</a>
-        <a class="btn block" href="https://open.kakao.com/o/sqHKL81i" style="margin-top:8px;">💬 카톡으로 입장 코드 받기</a>
-        <p class="pay-note">송금 후 위 <b>카톡 버튼</b>으로 <b>성함·생년월일</b>을 보내 주시면, 확인 즉시 6자리 입장 코드를 드립니다.</p>
+        <ol class="pay-steps">
+          <li class="pay-step">
+            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">1</span><h3 class="pay-step-title">카카오페이로 송금하기</h3></div>
+            <div class="pricebox" role="group" aria-label="가격 안내 — 정가 19,000원, 지인 오픈가 9,900원">
+              <s class="price-old">정가 19,000원</s>
+              <span class="price-arrow" aria-hidden="true">→</span>
+              <span class="price-now"><small>지인 오픈가</small>9,900원</span>
+            </div>
+            <a class="btn key block pay-big" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이 송금하기 (9,900원)</a>
+          </li>
+          <li class="pay-step">
+            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">2</span><h3 class="pay-step-title">카톡으로 입장 코드 받기</h3></div>
+            <a class="btn block pay-big" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 입장 코드 받기</a>
+            <p class="pay-highlight">송금 후 이 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주세요</p>
+          </li>
+          <li class="pay-step">
+            <div class="pay-step-head"><span class="pay-badge" aria-hidden="true">3</span><h3 class="pay-step-title">6자리 입장 코드 입력</h3></div>
+            <div class="unlock-box" aria-label="입장 코드 입력">
+              <div class="field unlock-field">
+                <label for="unlockCode">카톡으로 받으신 6자리 숫자</label>
+                <input id="unlockCode" type="text" inputmode="numeric" maxlength="6" placeholder="입장 코드 6자리" autocomplete="off">
+              </div>
+              <button type="button" class="btn key block pay-big" id="unlockBtn">유료 리포트 열기</button>
+              <p class="form-error" id="unlockError" hidden></p>
+            </div>
+          </li>
+        </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
-        <div class="unlock-box" aria-label="입장 코드 입력">
-          <hr class="unlock-divider">
-          <h3 class="unlock-title">이미 입장 코드를 받으셨나요?</h3>
-          <div class="field unlock-field">
-            <label for="unlockCode">받으신 6자리 숫자</label>
-            <input id="unlockCode" type="text" inputmode="numeric" maxlength="6" placeholder="입장 코드 6자리" autocomplete="off">
-          </div>
-          <button type="button" class="btn block" id="unlockBtn">유료 리포트 열기</button>
-          <p class="form-error" id="unlockError" hidden></p>
-        </div>
       </div>
     </section>
   </section>
@@ -3148,7 +3160,6 @@
     meta: 'margin:4px 0 0;font-size:12.5px;color:#6B655C;line-height:1.55;',
     cap: 'font-size:12.5px;color:#6B655C;font-weight:600;',
     note: 'margin:10px 0 0;font-size:12.5px;color:#6B655C;line-height:1.65;',
-    footnote: 'margin:14px 6px 0;font-size:12.5px;color:#6B655C;line-height:1.65;text-align:center;',
     lead: 'margin:0;font-size:15px;line-height:1.78;color:#2B2926;',
     prose: 'font-size:15.5px;line-height:1.82;color:#2B2926;',
     yearrows: 'margin-top:12px;',
@@ -3243,6 +3254,12 @@
     return html;
   }
 
+  function freeSummary(p){
+    var intro = hon(p) + '은 ' + dayMasterLine(p) + ' 일간으로, ' + p.monthBranch + '(' + BRANCH_KOR[p.monthBranch] + ')월(' + p.monthSeason + ')에 태어난 ' + strengthPhrase(p) + '입니다.';
+    var mood = '지금 흐르는 시기는 ' + (SEASON_MOOD[p.monthSeason] || p.monthSeason + '의 계절') + ' 위에서 「' + GROUP_KEYWORD[p.years[0].stemGrp] + '」 기운이 큰 주제로 올라오는 분위기입니다.';
+    return [intro, mood];
+  }
+
   function freeHTML(p){
     var fr = SC.freeReading(p);
     var html = '';
@@ -3266,8 +3283,16 @@
 
     if (p.p2) html += secondSummaryHTML(p);
 
-    html += '<section class="card" aria-label="무료 1차 풀이">' +
-      '<div class="card-head"><h2 class="card-title">무료 1차 풀이</h2><span class="cap">' + p.Y + '~' + (p.Y + 1) + ' 흐름</span></div>' +
+    /* 먼저 사주 원국표와 핵심 요약만 깔끔히 보여 준다 */
+    html += '<section class="card" aria-label="핵심 요약">' +
+      '<div class="card-head"><h2 class="card-title">핵심 요약</h2><span class="cap">' + esc(p.q.emoji + ' ' + p.q.label) + '</span></div>' +
+      '<div class="prose">' + freeSummary(p).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      '</section>';
+
+    /* 긴 무료 맛보기 상세 해석은 버튼을 눌렀을 때만 펼쳐 보여 준다(기본 닫힘) */
+    html += '<button type="button" class="btn block free-detail-toggle" id="freeDetailToggle" data-act="toggleFreeDetail" aria-expanded="false" aria-controls="freeDetailPanel">📖 무료 맛보기 상세 풀이 보기</button>';
+    html += '<section class="card free-detail-panel" id="freeDetailPanel" aria-label="무료 맛보기 상세 풀이" hidden>' +
+      '<div class="card-head"><h2 class="card-title">무료 맛보기 상세 풀이</h2><span class="cap">' + p.Y + '~' + (p.Y + 1) + ' 흐름</span></div>' +
       '<h3 class="q-title">' + esc(p.q.emoji + ' ' + p.q.label) + '</h3>' +
       '<div class="prose">' + fr.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
       '<p class="note">무료 풀이는 사주표의 기운과 오행, ' + p.Y + '~' + (p.Y + 1) + '년 흐름까지 봅니다.</p>' +
@@ -3420,7 +3445,6 @@
     '.meta{margin:4px 0 0;font-size:12.5px;color:#6B655C;line-height:1.55;}',
     '.cap{font-size:12.5px;color:#6B655C;font-weight:600;}',
     '.note{margin:10px 0 0;font-size:12.5px;color:#6B655C;line-height:1.65;}',
-    '.footnote{margin:14px 6px 0;font-size:12.5px;color:#6B655C;line-height:1.65;text-align:center;}',
     '.lead{margin:0;font-size:15px;line-height:1.78;color:#2B2926;}',
     '.prose{margin:0;}',
     '.prose p{margin:0 0 10px;font-size:15.5px;line-height:1.82;color:#2B2926;}',
@@ -3482,7 +3506,7 @@
       '</section>\n';
     body += paidIntroHTML(p) + '\n';
     body += paidSectionsHTML(p, true) + '\n';
-    body += '<p class="footnote">사주상담 체험판 유료 심화 리포트 · ' + today + ' 내 기기에 저장</p>\n';
+    body += '<p class="quote">내 인생의 계절을 읽다 · ' + today + ' 내 기기에 저장</p>\n';
     body = expInlineStyles(body);
     html += '<!DOCTYPE html>\n<html lang="ko" data-wide>\n<head>\n<meta charset="utf-8">\n';
     html += '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n';
@@ -3852,6 +3876,16 @@
     var act = t.getAttribute('data-act');
     if (act === 'toInput') setStep('input');
     else if (act === 'toFree') go('free');
+    else if (act === 'toggleFreeDetail'){
+      /* 무료 맛보기 상세 풀이 토글: 누르면 펼치고 다시 누르면 접는다(기본 닫힘) */
+      var detailPanel = document.getElementById('freeDetailPanel');
+      if (detailPanel){
+        var opening = !!detailPanel.hidden;
+        detailPanel.hidden = !opening;
+        t.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        t.textContent = opening ? '📖 무료 맛보기 상세 풀이 접기' : '📖 무료 맛보기 상세 풀이 보기';
+      }
+    }
     else if (act === 'saveReport') handleSaveReport(t);
     else if (act === 'copyReport') handleCopyReport(t);
   });
