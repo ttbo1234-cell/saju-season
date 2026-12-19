@@ -1078,10 +1078,16 @@
   var ELEMS = ['목','화','토','금','수'];
   var STEM_YANG = {'甲':1,'乙':0,'丙':1,'丁':0,'戊':1,'己':0,'庚':1,'辛':0,'壬':1,'癸':0};
   var BRANCH_YANG = {'子':1,'丑':0,'寅':1,'卯':0,'辰':1,'巳':0,'午':1,'未':0,'申':1,'酉':0,'戌':1,'亥':0};
+  /* 12지지 지장간(여기 → 중기 → 정기 순)과 정기(본기) 명시 매핑.
+     지지 십성은 배열 순서에 기대지 않고 반드시 ZHI_MAIN(정기)으로 계산한다. */
   var HIDDEN = {
     '子':['壬','癸'], '丑':['癸','辛','己'], '寅':['戊','丙','甲'], '卯':['甲','乙'],
     '辰':['乙','癸','戊'], '巳':['戊','庚','丙'], '午':['丙','己','丁'], '未':['丁','乙','己'],
-    '申':['戊','壬','庚'], '酉':['庚','辛'], '戌':['辛','丁','戊'], '亥':['壬','甲']
+    '申':['戊','壬','庚'], '酉':['庚','辛'], '戌':['辛','丁','戊'], '亥':['戊','甲','壬']
+  };
+  var ZHI_MAIN = {
+    '子':'癸', '丑':'己', '寅':'甲', '卯':'乙', '辰':'戊', '巳':'丙',
+    '午':'丁', '未':'己', '申':'庚', '酉':'辛', '戌':'戊', '亥':'壬'
   };
   var STAGES = ['長生','沐浴','冠帶','臨官','帝旺','衰','病','死','墓','絕','胎','養'];
   var STAGE_KOR = {'長生':'장생','沐浴':'목욕','冠帶':'관대','臨官':'임관','帝旺':'제왕','衰':'쇠','病':'병','死':'사','墓':'묘','絕':'절','胎':'태','養':'양'};
@@ -1428,8 +1434,7 @@
     return STEM_ELEM[stem] === BRANCH_ELEM[branch] && STEM_YANG[stem] === BRANCH_YANG[branch];
   }
   function mainHidden(branch){
-    var h = HIDDEN[branch];
-    return h[h.length - 1];
+    return ZHI_MAIN[branch];
   }
   function groupOfElem(dayElem, e){
     var di = ELEMS.indexOf(dayElem), ti = ELEMS.indexOf(e);
@@ -3072,7 +3077,7 @@
     branchRelationText: branchRelationText, branchPairList: branchPairList, childAgeJobLine: childAgeJobLine, favState: favState,
     esc: esc, josa: josa, GZ_KOR: GZ_KOR, STEMS: STEMS, BRANCHES: BRANCHES,
     STEM_ELEM: STEM_ELEM, BRANCH_ELEM: BRANCH_ELEM, ELEM_HANJA: ELEM_HANJA, ELEM_CLASS: ELEM_CLASS, ELEMS: ELEMS,
-    STEM_KOR: STEM_KOR, BRANCH_KOR: BRANCH_KOR, HIDDEN: HIDDEN, PILLAR_HINT: PILLAR_HINT, HOUR_RANGE: HOUR_RANGE,
+    STEM_KOR: STEM_KOR, BRANCH_KOR: BRANCH_KOR, HIDDEN: HIDDEN, ZHI_MAIN: ZHI_MAIN, PILLAR_HINT: PILLAR_HINT, HOUR_RANGE: HOUR_RANGE,
     STAGE_PLAIN: STAGE_PLAIN, STAGE_NOTE: STAGE_NOTE,
     QUESTIONS: QUESTIONS, SEASON_ELEM: SEASON_ELEM, HEALTH_INFO: HEALTH_INFO,
     unlockCodeFor: unlockCodeFor, unlockCodesForToday: unlockCodesForToday, isValidUnlockCode: isValidUnlockCode,
