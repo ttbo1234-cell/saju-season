@@ -10,7 +10,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#2B8A78",
-  "background_color": "#F5FBF9",
+  "background_color": "#FBFEFD",
   "categories": ["lifestyle", "entertainment"],
   "icons": [
     {
