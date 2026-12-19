@@ -579,6 +579,51 @@
   .pdesc{display:block;font-size:13.5px;color:var(--quiet);line-height:1.6;margin-top:2px;}
   .lead{margin:0;font-size:15px;line-height:1.78;color:var(--text);}
 
+  /* ---------- 유료 심화 리포트 머리말 강조 · 조용한 보조 버튼 ---------- */
+  .paid-intro{border-color:var(--line-2);box-shadow:0 0 0 1.5px var(--key),0 12px 28px rgba(91,112,93,.14);}
+  .paid-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;}
+  .paid-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:5px 12px;
+    border-radius:999px;
+    background:var(--key);
+    color:var(--on-key);
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.01em;
+    line-height:1.3;
+    white-space:nowrap;
+  }
+  .paid-intro .who h2{font-size:24px;line-height:1.3;letter-spacing:-.02em;}
+  .paid-intro .lead{margin-top:12px;}
+  .reset-row{display:flex;justify-content:center;margin-top:4px;}
+  .quiet-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+    padding:6px 12px;
+    border:0;
+    border-radius:12px;
+    background:transparent;
+    color:var(--quiet);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:-.005em;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    -webkit-appearance:none;
+    appearance:none;
+    transition:transform .12s ease-out,background-color .18s ease,color .18s ease;
+  }
+  .quiet-btn:active{transform:scale(.97);}
+  @media (hover:hover){
+    .quiet-btn:hover{background:var(--fill);color:var(--text);}
+  }
+
   .payblock{margin-top:2px;}
   .payblock .pay-title{margin:0 0 12px;}
   section.card[aria-label="유료 심화 신청"]{box-shadow:0 0 0 1.5px var(--key),0 10px 26px rgba(91,112,93,.14);}
@@ -817,7 +862,7 @@
     <p class="sub">태어난 날의 계절과 고유의 결을 짚어보는 인생 상담</p>
   </header>
 
-  <nav class="steps" role="tablist" aria-label="단계">
+  <nav class="steps" id="tabs" role="tablist" aria-label="단계">
     <button type="button" class="step is-on" id="tabInput" role="tab" aria-selected="true" data-step="input">입력하기</button>
     <button type="button" class="step" id="tabFree" role="tab" aria-selected="false" data-step="free">무료 맛보기</button>
   </nav>
@@ -944,6 +989,9 @@
         </div>
         <p class="hint" id="sampleHint" hidden></p>
       </details>
+      <div class="reset-row">
+        <button type="button" class="quiet-btn" data-act="resetAll" aria-label="이 브라우저에 저장된 입력 기록을 모두 지우기">입력 기록 지우기</button>
+      </div>
     </div>
   </section>
 
@@ -2610,6 +2658,8 @@
   var SC = CORE;
   var el = {
     tabs: document.querySelectorAll('.step'),
+    tabsNav: document.getElementById('tabs'),
+    sampleFold: document.getElementById('sampleFold'),
     viewInput: document.getElementById('viewInput'),
     viewFree: document.getElementById('viewFree'),
     viewPaid: document.getElementById('viewPaid'),
@@ -2651,6 +2701,24 @@
   function setLS(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
   function getSS(k){ try{ return window.sessionStorage.getItem(k); }catch(e){ return null; } }
   function setSS(k, v){ try{ window.sessionStorage.setItem(k, v); }catch(e){} }
+  function removeLS(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+  function removeSS(k){ try{ window.sessionStorage.removeItem(k); }catch(e){} }
+  /* 'sc.' 접두어로 저장된 값을 스토리지 전체에서 한 번 더 쓸어 비운다 (key() 미지원 환경은 건너뜀) */
+  function clearPrefixedStorage(storage, prefix){
+    try{
+      if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function') return;
+      var keys = [];
+      for (var i = 0; i < storage.length; i++){
+        var k = storage.key(i);
+        if (k && k.indexOf(prefix) === 0) keys.push(k);
+      }
+      for (var j = 0; j < keys.length; j++){ try{ storage.removeItem(keys[j]); }catch(e){} }
+    }catch(e){}
+  }
+  var RESET_LS_KEYS = [
+    'sc.p.name', 'sc.p.gender', 'sc.p.birth', 'sc.p.hour', 'sc.p.q', 'sc.p.qtext',
+    'sc.p2.name', 'sc.p2.gender', 'sc.p2.birth', 'sc.p2.hour', 'sc.last'
+  ];
 
   function loadSavedProfile(){
     var has = false, o = {};
@@ -3153,6 +3221,8 @@
   var EXP_CLASS_STYLE = {
     card: 'display:block;background:#FFFFFF;border:1px solid #E2DDD3;border-radius:16px;padding:16px;margin-top:14px;color:#2B2926;',
     'card-head': 'margin:0 0 10px;',
+    'paid-top': 'margin:0 0 8px;',
+    'paid-badge': "display:inline-block;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;font-weight:800;line-height:1.3;padding:5px 12px;border-radius:999px;background:#5B705D;color:#FFFFFF;letter-spacing:.01em;",
     'card-title': "margin:0;font-family:'Hahmlet',Georgia,'Apple SD Gothic Neo',serif;font-size:17px;font-weight:700;line-height:1.4;color:#2B2926;",
     'sec-title': "margin:0 0 10px;font-family:'Hahmlet',Georgia,'Apple SD Gothic Neo',serif;font-size:18px;font-weight:700;line-height:1.45;color:#2B2926;",
     'sec-no': 'color:#85503A;font-weight:700;',
@@ -3305,10 +3375,13 @@
   }
 
   function paidIntroHTML(p){
-    return '<section class="card" aria-label="유료 심화 리포트">' +
-      '<div class="card-head">' +
-        '<div class="who"><h2>유료 심화 리포트</h2><p class="meta">' + esc(p.name + ' · ' + p.q.emoji + ' ' + p.q.label + ' · ' + metaLine(p)) + '</p></div>' +
+    return '<section class="card paid-intro" aria-label="유료 심화 리포트">' +
+      '<div class="paid-top">' +
+        '<span class="paid-badge">✨ 유료 심화 리포트</span>' +
         '<span class="cap">체험판</span>' +
+      '</div>' +
+      '<div class="card-head">' +
+        '<div class="who"><h2>' + esc(hon(p)) + '의 심화 리포트</h2><p class="meta">' + esc(p.q.emoji + ' ' + p.q.label + ' · ' + metaLine(p)) + '</p></div>' +
       '</div>' +
       '<p class="lead">무료 풀이에서 미리 보여 드린 ' + (p.p2 ? '다섯 가지' : '네 가지') + '를 하나씩 풀어 드립니다. 흔들리기 쉬운 자리(십성)와 현실의 어려움을 잇고, 과거의 흐름이 다시 돌아올 때 더 잘 준비하도록 돕고, 대운(10년 흐름)을 순풍·역풍에 따른 전략의 시기로 보고, 대운보다 큰 30년 계절의 흐름과 그에 대응하는 자세까지 담았습니다.</p>' +
       '</section>';
@@ -3420,6 +3493,7 @@
     html += paidSectionsHTML(p);
     html += '<div class="prompt-wrap"><a class="prompt-btn" href="prompt:사주상담 체험판에서 본 무료·유료 리포트 흐름을 다듬고 싶어요">사주상담 체험판 흐름 다듬고 싶어요</a></div>';
     html += '<div class="actions-row"><button type="button" class="btn" data-act="toFree">무료 맛보기로</button><button type="button" class="btn" data-act="toInput">입력 고치기</button></div>';
+    html += '<div class="reset-row"><button type="button" class="quiet-btn" data-act="resetAll" aria-label="이 브라우저에 저장된 입력 기록을 모두 지우기">입력 기록 지우기</button></div>';
     return html;
   }
 
@@ -3437,6 +3511,8 @@
     '.masthead .sub{display:block;font-size:12.5px;color:#6B655C;line-height:1.55;}',
     '.card{background:#fff;display:block;border:1px solid #E2DDD3;border-radius:16px;padding:16px;margin-top:14px;color:#2B2926;}',
     '.card-head{margin:0 0 10px;}',
+    '.paid-top{margin:0 0 8px;}',
+    '.paid-badge{display:inline-block;font-size:13px;font-weight:800;line-height:1.3;padding:5px 12px;border-radius:999px;background:#5B705D;color:#FFFFFF;letter-spacing:.01em;}',
     '.who h2{margin:0;font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:20px;font-weight:700;line-height:1.35;color:#2B2926;}',
     '.card-title{margin:0;font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:17px;font-weight:700;line-height:1.4;color:#2B2926;}',
     '.sec-title{margin:0 0 10px;font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:18px;font-weight:700;line-height:1.45;color:#2B2926;}',
@@ -3734,6 +3810,44 @@
     if (el.unlockCode) el.unlockCode.value = '';
     clearUnlockError();
   }
+  /* 원클릭 '입력 기록 지우기': sc.* 저장 키를 모두 비우고 빈 입력 화면으로 되돌린다 */
+  function resetAll(){
+    for (var i = 0; i < RESET_LS_KEYS.length; i++) removeLS(RESET_LS_KEYS[i]);
+    clearPrefixedStorage(window.localStorage, 'sc.');
+    clearPrefixedStorage(window.sessionStorage, 'sc.');
+    removeSS('sc.step');
+    state.last = null;
+    state.facts = null;
+    state.birth = '';
+    state.gender = '남';
+    state.q = 'money';
+    state.p2Gender = '남';
+    resetPaidLock();
+    clearError();
+    clearUnlockError();
+    fillForm({name:'', gender:'남', birth:'', hour:'unknown', q:'money', qtext:''});
+    /* 저장된 옛 프로필을 복원하며 덧붙였을 수 있는 범위 밖 년도 선택지를 정리한다 */
+    ['fBirth', 'sBirth'].forEach(function(prefix){
+      var b = birthParts(prefix);
+      if (!b.y) return;
+      for (var j = b.y.children.length - 1; j >= 0; j--){
+        var ov = b.y.children[j].value;
+        if (ov && (parseInt(ov, 10) < BIRTH_YEAR_MIN || parseInt(ov, 10) > BIRTH_YEAR_MAX)) b.y.removeChild(b.y.children[j]);
+      }
+    });
+    if (el.sampleHint) el.sampleHint.hidden = true;
+    if (el.freeBody) el.freeBody.innerHTML = '';
+    if (el.sampleFold) el.sampleFold.open = false;
+    setStep('input');
+    /* 돌아온 새 입력 화면에서 단계 기억도 남기지 않는다(새로고침해도 빈 입력 화면) */
+    removeSS('sc.step');
+    /* 직행 링크(?b=&c=)로 들어왔다면 주소의 열쇠도 치워 새로고침 시 다시 열리지 않게 한다 */
+    try{
+      if (window.history && window.history.replaceState && window.location && window.location.search){
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+      }
+    }catch(e){}
+  }
   function renderPaidReport(){
     if (!state.facts) return false;
     el.paidBody.innerHTML = paidHTML(state.facts);
@@ -3775,6 +3889,8 @@
     el.viewInput.hidden = step !== 'input';
     el.viewFree.hidden = step !== 'free';
     el.viewPaid.hidden = step !== 'paid';
+    /* 유료 심화 화면에서는 상단 '입력하기 | 무료 맛보기' 탭을 숨겨 리포트에만 시선이 가게 한다 */
+    if (el.tabsNav) el.tabsNav.hidden = step === 'paid';
     var tabStep = step === 'paid' ? 'free' : step;
     for (var i = 0; i < el.tabs.length; i++){
       var on = el.tabs[i].getAttribute('data-step') === tabStep;
@@ -3876,6 +3992,7 @@
     var act = t.getAttribute('data-act');
     if (act === 'toInput') setStep('input');
     else if (act === 'toFree') go('free');
+    else if (act === 'resetAll') resetAll();
     else if (act === 'toggleFreeDetail'){
       /* 무료 맛보기 상세 풀이 토글: 누르면 펼치고 다시 누르면 접는다(기본 닫힘) */
       var detailPanel = document.getElementById('freeDetailPanel');
