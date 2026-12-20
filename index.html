@@ -637,6 +637,12 @@
   }
   .prose p{margin:0 0 10px;font-size:15.5px;line-height:1.82;letter-spacing:-.01em;}
   .prose p:last-child{margin-bottom:0;}
+  /* ---------- 핵심 요약: 지나온 한 장면 맛보기 ---------- */
+  .past-glance{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line);}
+  .past-glance-label{display:block;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.01em;margin-bottom:3px;}
+  .past-glance-line{display:block;font-size:14.5px;line-height:1.66;color:var(--text);letter-spacing:-.01em;}
+  .past-glance-line strong{font-weight:800;}
+  .past-glance-more{display:block;margin-top:4px;font-size:12.5px;line-height:1.6;color:var(--quiet);}
   .sec-title{
     display:flex;
     align-items:baseline;
@@ -3088,9 +3094,12 @@
     return out;
   }
 
-  /* ---------- ① 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) ---------- */
+  /* ---------- ① 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) ----------
+     지난 20년(올해-20 ~ 올해-1)의 세운을 한 해씩 실제로 스캔해 천간·지지 십성(10개 십성),
+     용신·희신·기신·구신 여부, 원국 4기둥(연지·월지·일지·시지)과의 충·합·형·복음 작용 점수를 계산하고,
+     그중 가장 두드러진 해 1~2개(연도 + 당시 만/한국 나이)를 십성·걸린 기둥의 현실 사건 결로 콕 집어 서술한다. */
   function past20Segs(p){
-    var fromY = p.Y - 20, toY = p.Y;
+    var fromY = p.Y - 20, toY = p.Y - 1;
     var segs = [];
     p.daeun.forEach(function(d, i){
       var y1 = p.birthY + d.age, y2 = y1 + 9;
@@ -3115,23 +3124,255 @@
     var grp = s.grp1 === s.grp2 ? grpFull(s.grp1) : grpFull(s.grp1) + '·' + grpFull(s.grp2);
     return '천간 ' + s.gz.charAt(0) + '(' + sipFull(s.s1) + '·' + s.grp1 + '), 지지 ' + s.gz.charAt(1) + '(' + sipFull(s.s2) + '·' + s.grp2 + ') 기운, 곧 ' + grp + ' 기운이 들어온 시기입니다.';
   }
-  function paidSecPast20(p){
+  /* 걸린 기둥의 현실 자리 — 월지=직장·사회·부모 / 일지=배우자·내 몸과 자리 / 연지=기반·집안 / 시지=결과·자녀·아랫사람 */
+  var PAST20_SHORT_ROLE = {'연지':'기반·집안', '월지':'직장·사회·부모', '일지':'배우자·내 몸과 자리', '시지':'결과·자녀·아랫사람'};
+  /* 10개 십성 × 좋았던 해/힘들었던 해 — 현실 사건의 결 */
+  var PAST20_SIP_EVENT = {
+    '비견': { good: '자기 이름으로 새 판을 짜거나 동료·지인과 힘을 합쳐 독립·분점을 밀어붙이는 흐름', hard: '동업·지인 거래의 몫 다툼이나 경쟁자 개입으로 손이 새고 주도권이 흔들리는 흐름' },
+    '겁재': { good: '경쟁 속에서 주도권을 쥐고 과감하게 치고 나가 판을 키우는 흐름', hard: '큰 지출·보증·동업 분쟁이나 투자·사업 자금이 묶여 현금이 조여 오는 흐름' },
+    '식신': { good: '꾸준히 만들어 온 결과물이 소득·평판·자격으로 자리 잡는 흐름', hard: '해 오던 일에 지쳐 몸과 마음이 소모되거나 결과가 더뎌 답답해지는 흐름' },
+    '상관': { good: '재주·말솜씨·기술로 이름을 알리고 기존 틀을 깨 새 방식을 내놓는 흐름', hard: '윗사람·조직과 부딪히거나 말과 계약 문제로 구설·마찰이 붙는 흐름' },
+    '편재': { good: '큰돈이 오가거나 투자·부업·외부 판로가 열려 활동 자금이 크게 움직이는 흐름', hard: '투자·사업 자금이 묶이거나 큰 지출·부채로 현금이 조여 오는 흐름' },
+    '정재': { good: '수입의 틀이 잡히고 계약·단가·매출이 꾸준히 쌓여 살림 기반이 다져지는 흐름', hard: '고정비·생활비 부담이 늘고 수입과 지출의 균형이 흔들려 살림이 빠듯해지는 흐름' },
+    '편관': { good: '강도 높은 책임·도전·새 직책을 맡아 조직에서 입지를 세우는 흐름', hard: '책임 과중·상사의 압박·구조조정이나 계약 조건 때문에 숨이 막히는 흐름' },
+    '정관': { good: '승진·직책·자격·계약으로 자리가 정돈되고 이름이 오르는 흐름', hard: '조직·규율·직책의 부담이 커지고 계약·서류·감사 문제로 자리가 흔들리는 흐름' },
+    '편인': { good: '새 분야·자격·기술을 배우며 생각의 폭이 넓어지고 색다른 기회를 잡는 흐름', hard: '생각만 많아지고 잠이 얕아지거나 구상에 머물러 일이 막혀 답답해지는 흐름' },
+    '정인': { good: '배움·후원·자격·휴식이 받쳐 주어 몸과 마음을 추스르고 새 자격을 얻는 흐름', hard: '서류·계약·학업의 부담이나 기대·의존이 커지고, 건강검진·치료·간병 같은 돌봄 지출이 늘어나는 흐름' }
+  };
+  /* 세운 한 해의 점수 가중치 — 원국 4기둥별 충·합·형·천간충·천간합·복음 */
+  var PAST20_REL_W = {
+    '지지충': {'연주':-3, '월주':-5, '일주':-5, '시주':-2.5},
+    '지지합': {'연주':1.5, '월주':3, '일주':3, '시주':1.5},
+    '지지형': {'연주':-1.5, '월주':-3, '일주':-3, '시주':-1.5},
+    '천간충': {'연주':-1.5, '월주':-2.5, '일주':-3, '시주':-1.5},
+    '천간합': {'연주':1, '월주':1.5, '일주':0, '시주':1},
+    '복음': {'연주':-1.5, '월주':-3, '일주':-3.5, '시주':-1.5}
+  };
+  function past20YearHits(p, stem, branch){
+    var hits = [];
+    p.pillars.forEach(function(pl){
+      var pos = PILLAR_SHORT[pl.label];
+      if (pl.stem === stem && pl.branch === branch){
+        hits.push({kind:'복음', pillar:pl.label, pos:pos, gz:pl.stem + pl.branch, w:PAST20_REL_W['복음'][pl.label]});
+        return;
+      }
+      if (CHONG_BRANCH[branch] === pl.branch) hits.push({kind:'지지충', pillar:pl.label, pos:pos, natalBranch:pl.branch, gz:pl.stem + pl.branch, pair:seunBranchPairName('충', branch, pl.branch), w:PAST20_REL_W['지지충'][pl.label]});
+      if (HAP_BRANCH[branch] === pl.branch) hits.push({kind:'지지합', pillar:pl.label, pos:pos, natalBranch:pl.branch, gz:pl.stem + pl.branch, pair:seunBranchPairName('합', branch, pl.branch), w:PAST20_REL_W['지지합'][pl.label]});
+      if (HYEONG[branch] === pl.branch || HYEONG[pl.branch] === branch) hits.push({kind:'지지형', pillar:pl.label, pos:pos, natalBranch:pl.branch, gz:pl.stem + pl.branch, pair:seunBranchPairName('형', branch, pl.branch), w:PAST20_REL_W['지지형'][pl.label]});
+      if (CHONG_STEM[stem] === pl.stem) hits.push({kind:'천간충', pillar:pl.label, pos:pos, natalStem:pl.stem, gz:pl.stem + pl.branch, w:PAST20_REL_W['천간충'][pl.label]});
+      if (HAP_STEM[stem] === pl.stem && pl.label !== '일주') hits.push({kind:'천간합', pillar:pl.label, pos:pos, natalStem:pl.stem, gz:pl.stem + pl.branch, w:PAST20_REL_W['천간합'][pl.label]});
+    });
+    return hits;
+  }
+  function past20Years(p){
+    var fromY = Math.max(p.Y - 20, p.birthY), toY = p.Y - 1;
     var segs = past20Segs(p);
-    var fromY = p.Y - 20;
-    if (!segs.length){
-      return ['지난 20년(' + fromY + '~' + p.Y + '년)은 아직 대운이 들어오기 전 구간입니다. 이때는 대운보다 해마다 바뀌는 세운과 태어난 달 ' + p.monthGz + '의 기운이 컸던 시기로, 해마다 들어오는 십성에 따라 좋은 해와 버거운 해가 갈렸습니다.'];
+    var list = [];
+    for (var y = fromY; y <= toY; y++){
+      var gi = yearGzIdx(y);
+      var stem = STEMS[gi % 10], branch = BRANCHES[gi % 12];
+      var hits = past20YearHits(p, stem, branch);
+      var seg = null;
+      for (var i = 0; i < segs.length; i++){ if (y >= segs[i].from && y <= segs[i].to){ seg = segs[i]; break; } }
+      var item = {
+        year: y, gz: stem + branch, stem: stem, branch: branch,
+        age: y - p.birthY, korAge: y - p.birthY + 1,
+        stemSip: sipseong(p.dayStem, stem), branchSip: sipseong(p.dayStem, mainHidden(branch)),
+        stemFav: p.isFav(STEM_ELEM[stem]), branchFav: p.isFav(BRANCH_ELEM[branch]),
+        stemRole: elemRole(p, STEM_ELEM[stem]), branchRole: elemRole(p, BRANCH_ELEM[branch]),
+        hits: hits,
+        daeunGz: seg ? seg.gz : null, daeunFav: seg ? seg.fav : null, daeunFrom: seg ? seg.from : null, daeunTo: seg ? seg.to : null, segIdx: seg ? seg.idx : -1
+      };
+      item.stemGrp = GROUP_OF_SIP[item.stemSip]; item.branchGrp = GROUP_OF_SIP[item.branchSip];
+      item.favScore = (item.stemFav === true ? 2 : (item.stemFav === false ? -2 : 0)) + (item.branchFav === true ? 2 : (item.branchFav === false ? -2 : 0));
+      var relScore = 0; hits.forEach(function(h){ relScore += h.w; });
+      item.relScore = Math.round(relScore * 10) / 10;
+      item.daeunScore = item.daeunFav === '유리' ? 2 : (item.daeunFav === '불리' ? -2 : 0);
+      item.score = Math.round((item.favScore + item.relScore + item.daeunScore) * 10) / 10;
+      list.push(item);
     }
+    return list;
+  }
+  function past20Rank(scan, kind, exclude){
+    var pool;
+    if (kind === 'good'){
+      pool = scan.filter(function(y){ return y.daeunFav === '유리'; });
+      if (!pool.length) pool = scan.filter(function(y){ return y.daeunFav !== '불리'; });
+      if (!pool.length) pool = scan.slice();
+      if (exclude && exclude.length){ var fg = pool.filter(function(y){ return exclude.indexOf(y.year) < 0; }); if (fg.length) pool = fg; }
+      pool.sort(function(a, b){ return b.score - a.score || b.relScore - a.relScore || b.year - a.year; });
+      var out = [pool[0]];
+      if (pool.length > 1 && (pool[1].score > 0 || pool[1].relScore >= 2.5 || (pool[0].score <= 0 && pool[1].score === pool[0].score))) out.push(pool[1]);
+      return out;
+    }
+    pool = scan.filter(function(y){ return y.daeunFav === '불리'; });
+    if (!pool.length) pool = scan.filter(function(y){ return y.daeunFav !== '유리'; });
+    if (!pool.length) pool = scan.slice();
+    if (exclude && exclude.length){ var fh = pool.filter(function(y){ return exclude.indexOf(y.year) < 0; }); if (fh.length) pool = fh; }
+    pool.sort(function(a, b){ return a.score - b.score || a.relScore - b.relScore || b.year - a.year; });
+    var out2 = [pool[0]];
+    if (pool.length > 1 && (pool[1].score < 0 || pool[1].relScore <= -2.5 || (pool[0].score >= 0 && pool[1].score === pool[0].score))) out2.push(pool[1]);
+    return out2;
+  }
+  function past20Picks(p, scan){
+    var good = past20Rank(scan, 'good', []);
+    var bad = past20Rank(scan, 'hard', good.map(function(y){ return y.year; }));
+    return {good: good, hard: bad};
+  }
+  function past20YearTitle(y){
+    return y.year + '년(당시 만 ' + y.age + '세·한국 나이 ' + y.korAge + '세) ' + y.gz + '년';
+  }
+  function past20RoleWord(role, fav){
+    if (fav === true) return (role === '용신' || role === '희신') ? '용신·희신' : '힘을 보태는 기운';
+    if (fav === false) return (role === '기신' || role === '구신') ? '기신·구신' : '부담이 되는 기운';
+    return role;
+  }
+  function past20FavPhrase(p, y){
+    if (p.strength === '중화') return '일간이 중화(中和)라 기운의 유불리보다 원국과의 작용이 크게 작동한 해입니다';
+    var tf = (y.stemFav === true ? 1 : 0) + (y.branchFav === true ? 1 : 0);
+    var uf = (y.stemFav === false ? 1 : 0) + (y.branchFav === false ? 1 : 0);
+    var sW = past20RoleWord(y.stemRole, y.stemFav), bW = past20RoleWord(y.branchRole, y.branchFav);
+    if (tf === 2 && uf === 0){
+      if ((y.stemRole === '용신' || y.stemRole === '희신') && (y.branchRole === '용신' || y.branchRole === '희신')) return '겉과 속이 모두 용신·희신에 닿아 힘을 보태는 기운이 겹친 해입니다';
+      return '겉과 속이 모두 힘을 보태는 기운에 닿은 해입니다';
+    }
+    if (uf === 2 && tf === 0){
+      if ((y.stemRole === '기신' || y.stemRole === '구신') && (y.branchRole === '기신' || y.branchRole === '구신')) return '겉과 속이 모두 기신·구신에 닿아 힘을 빼야 했던 해입니다';
+      return '겉과 속이 모두 부담이 되는 기운에 닿아 힘을 빼야 했던 해입니다';
+    }
+    if (tf === 1 && uf === 1) return '한쪽은 ' + (y.stemFav === true ? sW : bW) + ', 한쪽은 ' + (y.stemFav === false ? sW : bW) + '에 닿아 기회와 부담이 오르내린 해입니다';
+    if (tf === 1) return '한쪽이 ' + (y.stemFav === true ? sW : bW) + '에 닿아 힘을 보태준 해입니다';
+    if (uf === 1) return '한쪽이 ' + (y.stemFav === false ? sW : bW) + '에 닿아 부담이 들어온 해입니다';
+    return '용신·희신과 기신·구신 어느 쪽으로도 크게 기울지 않은 해입니다';
+  }
+  function past20RelPhrase(p, y, kind){
+    var out = [], gs = seunNatalGroups(p, y);
+    y.hits.forEach(function(h){
+      if (h.kind === '복음') out.push('원국 ' + h.pos + '와 같은 간지 ' + h.gz + '가 겹치는 복음(伏吟)이라 그 자리의 일이 다시 떠올랐습니다.');
+    });
+    gs.forEach(function(g){
+      var pairs = seunNatalPairs(g, y.branch);
+      var area = g.shorts.map(function(sh){ return PAST20_SHORT_ROLE[sh]; }).join(', ');
+      var hasChong = g.kinds.indexOf('충') >= 0, hasHap = g.kinds.indexOf('합') >= 0, hasHyeong = g.kinds.indexOf('형') >= 0;
+      var tail;
+      if (kind === 'good'){
+        if (hasChong && hasHap) tail = '옮겨지며 묶이는 변화가 있었습니다';
+        else if (hasChong) tail = '옮겨지는 이동·변동이 있었습니다';
+        else if (hasHap && hasHyeong) tail = '묶이며 마찰이 있었지만 풀리는 쪽으로 작용했습니다';
+        else if (hasHap) tail = '묶이며 성사·유지 쪽으로 풀렸습니다';
+        else tail = '마찰을 겪었지만 풀리는 쪽으로 작용했습니다';
+      } else {
+        if (hasChong && hasHyeong) tail = '흔들리고 마찰·조정이 겹쳤습니다';
+        else if (hasChong) tail = '흔들려 변동·마찰이 컸습니다';
+        else if (hasHap && hasHyeong) tail = '묶인 채 마찰·조정이 겹쳤습니다';
+        else if (hasHap) tail = '묶이며 의무가 늘었습니다';
+        else tail = '마찰과 조정을 겪었습니다';
+      }
+      out.push('세운 지지 ' + y.branch + josa(y.branch, '이', '가') + ' 원국 ' + g.shorts.join('·') + ' ' + g.natalBranch + josa(g.natalBranch, '과', '와') + ' ' + pairs + '을 이루어 ' + area + josa(area, '이', '가') + ' ' + tail + '.');
+    });
+    /* 천간 충·합은 같은 글자·같은 작용끼리 기둥을 묶어 한 번만 적는다 */
+    var stemGroups = [];
+    ['연지', '월지', '일지', '시지'].forEach(function(sh){
+      y.hits.forEach(function(h){
+        if (h.pos !== sh || (h.kind !== '천간충' && h.kind !== '천간합')) return;
+        var key = h.natalStem + '|' + h.kind, g = null;
+        stemGroups.forEach(function(x){ if (x.key === key) g = x; });
+        if (!g){ g = {key: key, natalStem: h.natalStem, kind: h.kind, shorts: []}; stemGroups.push(g); }
+        if (g.shorts.indexOf(sh) < 0) g.shorts.push(sh);
+      });
+    });
+    stemGroups.forEach(function(g){
+      out.push('원국 ' + g.shorts.join('·') + ' 천간 ' + g.natalStem + (g.kind === '천간충' ? ' 천간충(沖)' : ' 천간합(合)') + (kind === 'good' ? '이 받쳐 주었습니다.' : '이 걸려 부담을 더했습니다.'));
+    });
+    return out.join(' ');
+  }
+  function past20EventPhrase(p, y, kind){
+    var ev = (PAST20_SIP_EVENT[y.branchSip] || {})[kind] || '';
+    var areas = [];
+    ['일지', '월지', '연지', '시지'].forEach(function(sh){
+      var hit = false;
+      y.hits.forEach(function(h){ if (h.pos === sh && (h.kind === '지지충' || h.kind === '지지합' || h.kind === '지지형')) hit = true; });
+      if (hit) areas.push(PAST20_SHORT_ROLE[sh]);
+    });
+    var areaTxt = areas.length ? areas.join(', ') + ' 쪽에서 ' : '';
+    var verb = kind === 'good' ? '이 강하게 들어왔을 가능성이 큽니다.' : '이 겹치며 버텨야 했을 가능성이 큽니다.';
+    return '그래서 이 시기 무렵에는 ' + areaTxt + ev + verb;
+  }
+  function past20YearLine(p, y, kind){
+    var head = '천간 ' + y.stem + ' — ' + sipFull(y.stemSip) + '·' + y.stemRole + ', 지지 ' + y.branch + ' — ' + sipFull(y.branchSip) + '·' + y.branchRole + josa(y.branchRole, '으로', '로') + ' ' + past20FavPhrase(p, y) + '.';
+    var rel = past20RelPhrase(p, y, kind);
+    return head + (rel ? ' ' + rel : '') + ' ' + past20EventPhrase(p, y, kind);
+  }
+  function past20PinpointParas(p, picks, kind){
+    var out = [];
+    if (!picks.length) return out;
+    var lead = kind === 'good'
+      ? (picks[0].score > 0 ? '그중에서도 가장 두드러진 해는 ' : '그중에서도 그나마 나았던 해는 ')
+      : (picks[0].score < 0 ? '그중에서도 가장 흔들렸던 해는 ' : '그중에서도 가장 흔들림이 있던 해는 ');
+    for (var i = 0; i < picks.length; i++){
+      var y = picks[i];
+      var where = y.daeunGz ? (y.daeunGz + ' 대운(' + y.daeunFrom + '~' + y.daeunTo + '년)의 ') : '';
+      var head = i === 0 ? (lead + where + past20YearTitle(y) + '입니다.') : (where + past20YearTitle(y) + '도 눈에 띕니다.');
+      out.push(head + ' ' + past20YearLine(p, y, kind));
+    }
+    return out;
+  }
+  /* 무료 화면 '지나온 한 장면' 한 줄 맛보기 — 지난 20년 중 가장 특징적인 해 1곳(연도 + 당시 만 나이) */
+  function past20Glance(p){
+    var scan = past20Years(p);
+    if (!scan.length) return null;
+    var best = null, bestKey = -1;
+    scan.forEach(function(y){
+      var key = Math.abs(y.score) * 10 + (y.relScore !== 0 ? 1 : 0) + (Math.abs(y.favScore) === 4 ? 0.5 : 0);
+      if (key > bestKey || (key === bestKey && best && y.year > best.year)){ best = y; bestKey = key; }
+    });
+    if (!best) return null;
+    var kind = best.score >= 0 ? 'good' : 'hard';
+    var ev = (PAST20_SIP_EVENT[best.branchSip] || {})[kind] || '';
+    var relTxt = '';
+    var gs = seunNatalGroups(p, best);
+    if (gs.length){
+      /* 가장 크게 걸린 지지 관계(충·형·합 가중치 합의 절댓값) 하나를 고른다 */
+      var topG = null, topW = -1;
+      gs.forEach(function(g){
+        var w = 0;
+        best.hits.forEach(function(h){
+          if ((h.kind !== '지지충' && h.kind !== '지지합' && h.kind !== '지지형') || g.shorts.indexOf(h.pos) < 0 || h.natalBranch !== g.natalBranch) return;
+          if (g.kinds.indexOf(h.pair ? h.kind.replace('지지', '') : '') < 0) return;
+          w += Math.abs(h.w);
+        });
+        if (w > topW){ topW = w; topG = g; }
+      });
+      var g2 = topG || gs[0];
+      relTxt = '원국 ' + g2.shorts.join('·') + ' ' + g2.natalBranch + josa(g2.natalBranch, '과', '와') + ' ' + seunNatalPairs(g2, best.branch) + '이 걸린 해로, ';
+    }
+    var head = best.year + '년(당시 만 ' + best.age + '세 무렵) ' + best.gz + '년';
+    var line = relTxt + '이 무렵에는 ' + ev + (kind === 'good' ? '이 강하게 들어왔을 가능성이 큽니다.' : '이 겹치며 버텨야 했을 가능성이 큽니다.');
+    var more = '지난 20년의 순풍과 고비는 유료 심화에서 연도·나이로 콕 집어 이어서 풀어 드립니다.';
+    return {year: best.year, age: best.age, korAge: best.korAge, gz: best.gz, kind: kind, score: best.score, head: head, line: line, more: more, text: head + ' — ' + line + ' ' + more};
+  }
+  function paidSecPast20(p){
+    var fromY = p.Y - 20, toY = p.Y - 1;
+    var scan = past20Years(p);
+    var segs = past20Segs(p);
+    var out = [];
+    if (!scan.length){
+      return ['지난 20년(' + fromY + '~' + toY + '년)은 아직 대운이 들어오기 전 구간입니다. 이때는 대운보다 해마다 바뀌는 세운과 태어난 달 ' + p.monthGz + '의 기운이 컸던 시기로, 해마다 들어오는 십성에 따라 좋은 해와 버거운 해가 갈렸습니다.'];
+    }
+    var rangeTxt = scan[0].year + '~' + toY + '년';
+    out.push('지난 20년(' + rangeTxt + ')의 세운을 한 해씩 스캔해 천간·지지 십성, 용신·희신·기신·구신 여부, 원국 4기둥(연지·월지·일지·시지)과의 충·합·형·복음 작용을 점수로 계산한 뒤 대운 흐름과 함께 놓고 가장 두드러진 해를 골랐습니다.');
     var goods = segs.filter(function(s){ return s.fav === '유리'; });
     var hards = segs.filter(function(s){ return s.fav === '불리'; });
-    var out = [];
+    var picks = past20Picks(p, scan);
     if (goods.length || hards.length){
       if (goods.length){
         var g = goods[0];
-        out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년) 중 흐름이 가장 좋았던 때는 ' + past20SegText(p, g) + '입니다. 이 대운은 ' + past20Why(p, g) + ' ' + (g.isCur ? '지금도 이 대운을 지나는 중이라 그 기운을 이어서 쓸 수 있습니다. ' : '') + groupAction(g.grp2) + (goods.length > 1 ? ' 이 밖에 ' + goods.slice(1).map(function(x){ return x.from + '~' + x.to + '년 ' + x.gz; }).join(' · ') + '도 힘이 되어 주었습니다.' : ''));
+        out.push('① 좋았던 점 — 지난 20년(' + rangeTxt + ') 중 흐름이 가장 좋았던 때는 ' + past20SegText(p, g) + '입니다. 이 대운은 ' + past20Why(p, g) + ' ' + (g.isCur ? '지금도 이 대운을 지나는 중이라 그 기운을 이어서 쓸 수 있습니다. ' : '') + groupAction(g.grp2) + (goods.length > 1 ? ' 이 밖에 ' + goods.slice(1).map(function(x){ return x.from + '~' + x.to + '년 ' + x.gz; }).join(' · ') + '도 힘이 되어 주었습니다.' : ''));
       } else {
         var gl = segs[segs.length - 1];
-        out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년)에는 기운이 확실히 힘이 되어 주는 대운이 뚜렷하지 않았습니다. ' + past20SegText(p, gl) + ' 무렵이 그나마 무난했던 구간으로, 큰 기복보다 쌓아 온 일의 결실과 주변의 도움으로 버틴 시기로 봅니다.');
+        out.push('① 좋았던 점 — 지난 20년(' + rangeTxt + ')에는 기운이 확실히 힘이 되어 주는 대운이 뚜렷하지 않았습니다. ' + past20SegText(p, gl) + ' 무렵이 그나마 무난했던 구간으로, 큰 기복보다 쌓아 온 일의 결실과 주변의 도움으로 버틴 시기로 봅니다.');
       }
+      out = out.concat(past20PinpointParas(p, picks.good, 'good'));
       if (hards.length){
         var h = hards[0];
         var hList = hards.map(function(x){ return past20SegText(p, x); }).join(' · ');
@@ -3139,11 +3380,16 @@
       } else {
         out.push('② 힘들었던 점 — 지난 20년은 기신·구신이 겹쳐 크게 꺾인 대운이 없었던 편입니다. 다만 세운이 원국과 충(沖)·형(刑)을 이루는 해에는 짧게 흔들림이 있었을 수 있습니다.');
       }
+      out = out.concat(past20PinpointParas(p, picks.hard, 'hard'));
       return out;
     }
-    var mid = segs[segs.length - 1];
-    out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년)은 중화(中和)의 흐름이라 대운이 크게 치우치지 않고 무난하게 지나온 편입니다. ' + past20SegText(p, mid) + '은 ' + past20Why(p, mid) + ' ' + groupAction(mid.grp2) + ' 이 시기 쌓아 둔 경험이 지금의 바탕이 되었습니다.');
+    var mid = segs.length ? segs[segs.length - 1] : null;
+    var midTxt = mid ? (past20SegText(p, mid) + '은 ' + past20Why(p, mid) + ' ' + groupAction(mid.grp2) + ' 이 시기 쌓아 둔 경험이 지금의 바탕이 되었습니다.') : ('대운이 시작되기 전이라 해마다 바뀌는 세운과 태어난 달 ' + p.monthGz + '의 기운이 컸던 시기입니다.');
+    if (p.strength === '중화') out.push('① 좋았던 점 — 지난 20년(' + rangeTxt + ')은 중화(中和)의 흐름이라 대운이 크게 치우치지 않고 무난하게 지나온 편입니다. ' + midTxt);
+    else out.push('① 좋았던 점 — 지난 20년(' + rangeTxt + ')은 기운이 확실히 힘이 되어 주는 대운은 뚜렷하지 않고, 좋은 기운과 부담이 섞인 흐름이 이어온 편입니다. ' + midTxt);
+    out = out.concat(past20PinpointParas(p, picks.good, 'good'));
     out.push('② 힘들었던 점 — 큰 대운의 꺾임은 없었지만, 세운이 원국과 충(沖)·형(刑)을 이루어 일이 겹치거나 컨디션이 흔들렸던 해가 있었을 수 있습니다. 그때의 무리가 되풀이되지 않도록 지금의 생활 리듬을 살펴보세요.');
+    out = out.concat(past20PinpointParas(p, picks.hard, 'hard'));
     return out;
   }
 
@@ -3683,6 +3929,7 @@
     compute: compute, computeFacts: compute, termMs: termMs, sipseong: sipseong, yearGz: yearGz, dayGzIdx: dayGzIdx,
     freeReading: freeReading, paidSec1: paidSec1, paidSec2: paidSec2, paidSec3: paidSec3, paidSec4: paidSec4,
     paidSecPast20: paidSecPast20, paidSecGyoun: paidSecGyoun, topicDeepText: topicDeepText,
+    past20Scan: past20Years, past20Glance: past20Glance, past20Picks: past20Picks, PAST20_SIP_EVENT: PAST20_SIP_EVENT, PAST20_SHORT_ROLE: PAST20_SHORT_ROLE,
     topicDeepHTML: topicDeepHTML, topicBody: topicBody, topicLead: topicLead, topicYearRows: topicYearRows, customDeep: customDeep, analyzeCustom: analyzeCustom, gzRelations: gzRelations, yearFavWord: yearFavWord,
     yearComboAdvice: yearComboAdvice, seunNatalGroups: seunNatalGroups, seunNatalLine: seunNatalLine, seunNatalShort: seunNatalShort, seunActionText: seunActionText, topicYearAct: topicYearAct, seunBranchPairName: seunBranchPairName,
     TOPIC_SIP_ACT: TOPIC_SIP_ACT, SIP_EXT_DESC: SIP_EXT_DESC, SIP_INT_DESC: SIP_INT_DESC, SIP_EXT_ACT: SIP_EXT_ACT, SIP_INT_ACT: SIP_INT_ACT,
@@ -4628,6 +4875,16 @@
     return [intro, mood];
   }
 
+  function pastGlanceHTML(p){
+    var g = past20Glance(p);
+    if (!g) return '';
+    return '<div class="past-glance" role="note" aria-label="지나온 한 장면">' +
+      '<span class="past-glance-label">🕰️ 지나온 한 장면</span>' +
+      '<span class="past-glance-line"><strong>' + esc(g.head) + '</strong> — ' + esc(g.line) + '</span>' +
+      '<span class="past-glance-more">' + esc(g.more) + '</span>' +
+      '</div>';
+  }
+
   function freeHTML(p){
     var fr = SC.freeReading(p);
     var html = '';
@@ -4650,10 +4907,11 @@
 
     if (p.p2) html += secondSummaryHTML(p);
 
-    /* 먼저 사주 원국표와 핵심 요약만 깔끔히 보여 준다 */
+    /* 먼저 사주 원국표와 핵심 요약만 깔끔히 보여 준다. 핵심 요약 끝에 지난 20년 중 가장 특징적인 해 한 곳을 콕 집은 '지나온 한 장면' 맛보기를 컴팩트하게 붙인다 */
     html += '<section class="card" aria-label="핵심 요약">' +
       '<div class="card-head"><h2 class="card-title">핵심 요약</h2><span class="cap">' + esc(p.q.emoji + ' ' + p.q.label) + '</span></div>' +
       '<div class="prose">' + freeSummary(p).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      pastGlanceHTML(p) +
       '</section>';
 
     /* 긴 무료 분석 상세 해석은 버튼을 눌렀을 때만 펼쳐 보여 준다(기본 닫힘) */
