@@ -451,6 +451,30 @@
   }
   .segbtn:active{transform:scale(.97);}
   .segbtn.is-on{background:var(--key);color:var(--on-key);}
+  /* ---------- 양력 / 음력 / 음력(윤달) 3버튼 세그먼트 ---------- */
+  .cal-seg{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:4px;background:var(--fill);border:1px solid var(--line);border-radius:11px;padding:3px;}
+  .calbtn{
+    min-height:36px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--quiet);
+    font-size:13px;
+    font-weight:700;
+    line-height:1.2;
+    white-space:nowrap;
+    cursor:pointer;
+    -webkit-appearance:none;
+    appearance:none;
+    transition:transform .12s ease-out,background-color .18s ease,color .18s ease;
+  }
+  .calbtn:active{transform:scale(.97);}
+  .calbtn.is-on{background:var(--key);color:var(--on-key);}
+  .cal-hint{margin:0;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--key);}
+  .cal-hint.is-error{color:var(--danger);}
+  @media (hover:hover){
+    .calbtn:not(.is-on):hover{background:var(--fill-2);}
+  }
   .qchips{display:flex;flex-wrap:wrap;gap:8px;}
   .form-error{color:var(--danger);font-size:13px;line-height:1.5;margin:2px 0 10px;font-weight:600;}
   .btn{
@@ -1052,13 +1076,19 @@
       </div>
 
       <div class="field">
-        <span class="flabel" id="fBirthLabel">양력 생년월일</span>
+        <span class="flabel" id="fBirthLabel">생년월일</span>
+        <div class="cal-seg" id="fCalSeg" role="radiogroup" aria-label="생년월일 양력·음력 선택">
+          <button type="button" class="calbtn is-on" data-cal="solar" role="radio" aria-checked="true">양력</button>
+          <button type="button" class="calbtn" data-cal="lunar" role="radio" aria-checked="false">음력</button>
+          <button type="button" class="calbtn" data-cal="lunar_leap" role="radio" aria-checked="false">음력(윤달)</button>
+        </div>
         <div class="birth-grid" id="fBirthGroup" role="group" aria-labelledby="fBirthLabel">
           <div class="select-wrap"><select id="fBirthY" class="birth-sel is-empty" aria-label="생년월일 년도"></select></div>
           <div class="select-wrap"><select id="fBirthM" class="birth-sel is-empty" aria-label="생년월일 월"></select></div>
           <div class="select-wrap"><select id="fBirthD" class="birth-sel is-empty" aria-label="생년월일 일"></select></div>
         </div>
         <input id="fBirth" type="hidden" value="">
+        <p class="cal-hint" id="fLunarHint" aria-live="polite" hidden></p>
       </div>
 
       <div class="field">
@@ -1110,13 +1140,19 @@
           </div>
         </div>
         <div class="field">
-          <span class="flabel" id="sBirthLabel">양력 생년월일 (선택)</span>
+          <span class="flabel" id="sBirthLabel">생년월일 (선택)</span>
+          <div class="cal-seg" id="sCalSeg" role="radiogroup" aria-label="상대방·자녀 생년월일 양력·음력 선택">
+            <button type="button" class="calbtn is-on" data-cal="solar" role="radio" aria-checked="true">양력</button>
+            <button type="button" class="calbtn" data-cal="lunar" role="radio" aria-checked="false">음력</button>
+            <button type="button" class="calbtn" data-cal="lunar_leap" role="radio" aria-checked="false">음력(윤달)</button>
+          </div>
           <div class="birth-grid" id="sBirthGroup" role="group" aria-labelledby="sBirthLabel">
             <div class="select-wrap"><select id="sBirthY" class="birth-sel is-empty" aria-label="상대방·자녀 생년월일 년도"></select></div>
             <div class="select-wrap"><select id="sBirthM" class="birth-sel is-empty" aria-label="상대방·자녀 생년월일 월"></select></div>
             <div class="select-wrap"><select id="sBirthD" class="birth-sel is-empty" aria-label="상대방·자녀 생년월일 일"></select></div>
           </div>
           <input id="sBirth" type="hidden" value="">
+          <p class="cal-hint" id="sLunarHint" aria-live="polite" hidden></p>
         </div>
         <div class="field">
           <label for="sHour">태어난 시 (12지지 시간대)</label>
@@ -3240,6 +3276,76 @@
     ];
   }
 
+  /* ============================================================
+     음력 → 양력 변환 (1930~2026, 한국천문연구원 KARI 기준 korean_lunar_calendar 데이터)
+     한 해 = 17비트 정수: bit0~11 평달 1~12월 대월(30일)=1 / 소월(29일)=0,
+     bit12~15 윤달 월(0이면 윤달 없음), bit16 윤달 대월 여부.
+     해마다 base36 4자리로 적어 쉼표로 잇는다.
+     ============================================================ */
+  var LUNAR_YEAR_MIN = 1930, LUNAR_YEAR_MAX = 2026;
+  var LUNAR_BASE_SOLAR = {y: 1930, m: 1, d: 30}; /* 1930년 음력 1월 1일 = 양력 1930-01-30 */
+  var LUNAR_TABLE = '0k9y,010n,021j,1w7q,0256,01ck,1pht,01ft,22vn,0237,010r,1yjf,01v1,0296,1twk,02as,0289,08y3,0239,0o8b,010t,023x,1wh6,02pe,02p0,1qxt,02mi,0ryt,023a,011y,0k1h,0251,01ci,0e39,02w5,02tm,0aq6,023f,0o9i,012i,028p,0i42,01g2,01et,0euj,0217,0r6z,00j1,012j,1ynd,02p5,02oi,0fbp,02lh,0yfh,021i,00ja,0l4d,01ck,02p5,0iqa,02vm,02li,0ai6,021j,0r7a,028q,01ck,0h9l,01ft,01ar,0eqf,010r,021n,08fi,00oa,0out,02as,0289,0ifn,0239,010t,1p2l,023x,0uqy,015e,02p1,0ip6,02mi,0239,0eql,011y,0245,08gm,01ci,0kf9,02w5';
+  var LUNAR_TOKENS = LUNAR_TABLE.split(',');
+  var LUNAR_INFO_CACHE = {};
+  function lunarYearInfo(year){
+    year = parseInt(year, 10);
+    var i = year - LUNAR_YEAR_MIN;
+    if (isNaN(i) || i < 0 || i >= LUNAR_TOKENS.length) return null;
+    if (LUNAR_INFO_CACHE[i] !== undefined) return LUNAR_INFO_CACHE[i];
+    var v = parseInt(LUNAR_TOKENS[i], 36);
+    var info = {months: v & 0xFFF, leapMonth: (v >> 12) & 0xF, leapBig: (v >> 16) & 1};
+    LUNAR_INFO_CACHE[i] = info;
+    return info;
+  }
+  /* 그 해에 윤달이 있으면 그 월(1~12), 없으면 0 */
+  function lunarLeapMonth(year){
+    var info = lunarYearInfo(year);
+    return info ? info.leapMonth : 0;
+  }
+  /* 음력 한 달의 일수(29 또는 30). 그 해에 없는 윤달이면 0 */
+  function lunarMonthDays(year, month, isLeap){
+    var info = lunarYearInfo(year);
+    month = parseInt(month, 10);
+    if (!info || isNaN(month) || month < 1 || month > 12) return 0;
+    if (isLeap){
+      if (info.leapMonth !== month) return 0;
+      return info.leapBig ? 30 : 29;
+    }
+    return ((info.months >> (month - 1)) & 1) ? 30 : 29;
+  }
+  function lunarYearDays(year){
+    var info = lunarYearInfo(year);
+    if (!info) return 0;
+    var total = 0;
+    for (var m = 1; m <= 12; m++){
+      total += ((info.months >> (m - 1)) & 1) ? 30 : 29;
+      if (info.leapMonth === m) total += info.leapBig ? 30 : 29;
+    }
+    return total;
+  }
+  /* 음력 날짜(평달 또는 윤달)를 양력으로. 범위 밖이거나 없는 날짜면 null */
+  function lunarToSolar(year, month, day, isLeap){
+    year = parseInt(year, 10); month = parseInt(month, 10); day = parseInt(day, 10);
+    if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
+    if (year < LUNAR_YEAR_MIN || year > LUNAR_YEAR_MAX) return null;
+    var info = lunarYearInfo(year);
+    if (!info || month < 1 || month > 12) return null;
+    if (isLeap && info.leapMonth !== month) return null;
+    var maxDay = lunarMonthDays(year, month, isLeap);
+    if (day < 1 || day > maxDay) return null;
+    var before = 0;
+    for (var y = LUNAR_YEAR_MIN; y < year; y++) before += lunarYearDays(y);
+    for (var m = 1; m < month; m++){
+      before += ((info.months >> (m - 1)) & 1) ? 30 : 29;
+      if (info.leapMonth === m) before += info.leapBig ? 30 : 29;
+    }
+    if (isLeap) before += ((info.months >> (month - 1)) & 1) ? 30 : 29;
+    before += day - 1;
+    var dt = new Date(Date.UTC(LUNAR_BASE_SOLAR.y, LUNAR_BASE_SOLAR.m - 1, LUNAR_BASE_SOLAR.d) + before * 86400000);
+    var sy = dt.getUTCFullYear(), sm = dt.getUTCMonth() + 1, sd = dt.getUTCDate();
+    return {y: sy, m: sm, d: sd, str: sy + '-' + pad2(sm) + '-' + pad2(sd)};
+  }
+
   var CORE = {
     compute: compute, computeFacts: compute, termMs: termMs, sipseong: sipseong, yearGz: yearGz, dayGzIdx: dayGzIdx,
     freeReading: freeReading, paidSec1: paidSec1, paidSec2: paidSec2, paidSec3: paidSec3, paidSec4: paidSec4,
@@ -3252,6 +3358,7 @@
     STEM_ELEM: STEM_ELEM, BRANCH_ELEM: BRANCH_ELEM, ELEM_HANJA: ELEM_HANJA, ELEM_CLASS: ELEM_CLASS, ELEMS: ELEMS,
     STEM_KOR: STEM_KOR, BRANCH_KOR: BRANCH_KOR, HIDDEN: HIDDEN, ZHI_MAIN: ZHI_MAIN, PILLAR_HINT: PILLAR_HINT, HOUR_RANGE: HOUR_RANGE,
     STAGE_PLAIN: STAGE_PLAIN, STAGE_NOTE: STAGE_NOTE,
+    lunarToSolar: lunarToSolar, lunarMonthDays: lunarMonthDays, lunarLeapMonth: lunarLeapMonth, lunarYearInfo: lunarYearInfo,
     QUESTIONS: QUESTIONS, SEASON_ELEM: SEASON_ELEM, HEALTH_INFO: HEALTH_INFO,
     unlockCodeFor: unlockCodeFor, unlockCodesForToday: unlockCodesForToday, isValidUnlockCode: isValidUnlockCode,
     kstDateStr: kstDateStr, UNLOCK_SALT: UNLOCK_SALT
@@ -3288,7 +3395,11 @@
     sName: document.getElementById('sName'),
     sGender: document.getElementById('sGender'),
     sBirth: document.getElementById('sBirth'),
-    sHour: document.getElementById('sHour')
+    sHour: document.getElementById('sHour'),
+    fCalSeg: document.getElementById('fCalSeg'),
+    sCalSeg: document.getElementById('sCalSeg'),
+    fLunarHint: document.getElementById('fLunarHint'),
+    sLunarHint: document.getElementById('sLunarHint')
   };
 
   var SAMPLES = {
@@ -3360,9 +3471,18 @@
   }
   var RESET_LS_KEYS = [
     'sc.p.name', 'sc.p.gender', 'sc.p.birth', 'sc.p.hour', 'sc.p.q', 'sc.p.qtext',
-    'sc.p2.name', 'sc.p2.gender', 'sc.p2.birth', 'sc.p2.hour', 'sc.last', 'sc.unlock'
+    'sc.p.cal', 'sc.p.lunar',
+    'sc.p2.name', 'sc.p2.gender', 'sc.p2.birth', 'sc.p2.hour', 'sc.p2.cal', 'sc.p2.lunar',
+    'sc.last', 'sc.unlock'
   ];
 
+  /* 저장된 양력·음력 선택값(cal)을 읽어 보정한다. 윤달 선택인데 음력 원본이 없으면 양력으로 되돌린다. */
+  function readSavedCal(prefixKey){
+    var cal = getLS(prefixKey + 'cal');
+    var lunar = getLS(prefixKey + 'lunar') || '';
+    if ((cal === 'lunar' || cal === 'lunar_leap') && /^\d{4}-\d{2}-\d{2}$/.test(lunar)) return {cal: cal, lunar: lunar};
+    return {cal: 'solar', lunar: ''};
+  }
   function loadSavedProfile(){
     var has = false, o = {};
     ['name','gender','birth','hour','q','qtext'].forEach(function(f){
@@ -3376,6 +3496,8 @@
     if (o.hour == null || o.hour === '') o.hour = 'unknown';
     if (!o.q) o.q = 'money';
     if (o.qtext == null) o.qtext = '';
+    var c = readSavedCal('sc.p.');
+    o.cal = c.cal; o.lunar = c.lunar;
     var p2 = loadSavedSecond();
     if (p2) o.p2 = p2;
     return o;
@@ -3391,6 +3513,8 @@
     if (!o.gender) o.gender = '남';
     if (!o.birth) o.birth = '';
     if (o.hour == null || o.hour === '') o.hour = 'unknown';
+    var c = readSavedCal('sc.p2.');
+    o.cal = c.cal; o.lunar = c.lunar;
     return o;
   }
   function saveProfile(pr){
@@ -3405,6 +3529,13 @@
     setLS('sc.p2.gender', p2.gender || '남');
     setLS('sc.p2.birth', p2.birth || '');
     setLS('sc.p2.hour', p2.hour || 'unknown');
+    saveCalKeys('sc.p.', pr.cal, pr.lunar);
+    saveCalKeys('sc.p2.', p2.cal, p2.lunar);
+  }
+  function saveCalKeys(prefixKey, cal, lunar){
+    var isLunar = (cal === 'lunar' || cal === 'lunar_leap') && /^\d{4}-\d{2}-\d{2}$/.test(String(lunar || ''));
+    if (isLunar){ setLS(prefixKey + 'cal', cal); setLS(prefixKey + 'lunar', lunar); }
+    else { removeLS(prefixKey + 'cal'); removeLS(prefixKey + 'lunar'); }
   }
 
   function setGender(g){
@@ -3446,12 +3577,14 @@
     p2 = p2 || {};
     if (el.sName) el.sName.value = p2.name || '';
     setSecondGender(p2.gender === '여' ? '여' : '남');
-    if (el.sBirth) writeBirth('sBirth', p2.birth || '');
+    restoreBirth('sBirth', p2);
     if (el.sHour) el.sHour.value = (p2.hour === undefined || p2.hour === null || p2.hour === '') ? 'unknown' : String(p2.hour);
   }
 
-  /* ---------- 생년월일: 년·월·일 3칸 select (내부 값은 YYYY-MM-DD 문자열 유지) ---------- */
+  /* ---------- 생년월일: 양력 / 음력 / 음력(윤달) + 년·월·일 3칸 select ----------
+     내부 값(#fBirth·#sBirth)은 항상 양력 YYYY-MM-DD 이다. 음력을 고르면 변환한 양력을 넣는다. */
   var BIRTH_YEAR_MIN = 1930, BIRTH_YEAR_MAX = 2026;
+  var BIRTH_CAL = {fBirth: 'solar', sBirth: 'solar'};
   function birthParts(prefix){
     return {
       y: document.getElementById(prefix + 'Y'),
@@ -3459,12 +3592,27 @@
       d: document.getElementById(prefix + 'D')
     };
   }
+  function birthCalSegEl(prefix){
+    return document.getElementById(prefix === 'fBirth' ? 'fCalSeg' : 'sCalSeg');
+  }
+  function birthHintEl(prefix){
+    return document.getElementById(prefix === 'fBirth' ? 'fLunarHint' : 'sLunarHint');
+  }
+  function birthCalOf(prefix){ return BIRTH_CAL[prefix] === 'lunar' || BIRTH_CAL[prefix] === 'lunar_leap' ? BIRTH_CAL[prefix] : 'solar'; }
+  function birthIsLunar(prefix){ return birthCalOf(prefix) !== 'solar'; }
   function birthPad2(n){ return (n < 10 ? '0' : '') + n; }
   function birthDaysInMonth(y, m){
     var mi = parseInt(m, 10);
     if (!mi || mi < 1 || mi > 12) return 31;
     if (!y) return mi === 2 ? 29 : new Date(Date.UTC(2000, mi, 0)).getUTCDate();
     return new Date(Date.UTC(parseInt(y, 10), mi, 0)).getUTCDate();
+  }
+  /* 그 달의 일수: 양력은 달력 기준, 음력은 29·30일(해를 아직 안 골랐으면 30일로 둔다) */
+  function birthMonthDays(prefix, y, m){
+    if (!birthIsLunar(prefix)) return birthDaysInMonth(y, m);
+    if (!y || !m) return 30;
+    var n = SC.lunarMonthDays(y, m, birthCalOf(prefix) === 'lunar_leap');
+    return n || 30;
   }
   function fillBirthSelect(sel, placeholder, items){
     if (!sel) return;
@@ -3480,7 +3628,7 @@
   function rebuildBirthDays(prefix, keepDay){
     var b = birthParts(prefix);
     if (!b.d) return;
-    var max = birthDaysInMonth(b.y ? b.y.value : '', b.m ? b.m.value : '');
+    var max = birthMonthDays(prefix, b.y ? b.y.value : '', b.m ? b.m.value : '');
     var cur = (keepDay === undefined) ? b.d.value : keepDay;
     var items = [];
     for (var i = 1; i <= max; i++) items.push([birthPad2(i), i + '일']);
@@ -3500,15 +3648,66 @@
       b[k].className = 'birth-sel' + (b[k].value ? '' : ' is-empty');
     });
   }
+  /* 연·월·일 3칸이 모두 골라졌으면 {y, m, d, input} */
+  function lunarSelection(prefix){
+    var b = birthParts(prefix);
+    if (!b.y || !b.m || !b.d) return null;
+    if (!b.y.value || !b.m.value || !b.d.value) return null;
+    var y = parseInt(b.y.value, 10), m = parseInt(b.m.value, 10), d = parseInt(b.d.value, 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+    return {y: y, m: m, d: d, input: b.y.value + '-' + b.m.value + '-' + b.d.value};
+  }
+  /* 음력 선택의 문제를 안내 문장으로 돌려준다. 유효하거나 아직 덜 골랐으면 빈 문자열 */
+  function lunarIssue(prefix){
+    if (!birthIsLunar(prefix)) return '';
+    var sel = lunarSelection(prefix);
+    if (!sel) return '';
+    var cal = birthCalOf(prefix);
+    var info = SC.lunarYearInfo(sel.y);
+    if (!info) return '음력 변환은 ' + BIRTH_YEAR_MIN + '~' + BIRTH_YEAR_MAX + '년만 지원합니다.';
+    if (cal === 'lunar_leap'){
+      if (!info.leapMonth) return sel.y + '년은 윤달이 없는 해입니다. 다른 연도를 고르거나 ‘음력’을 선택해 주세요.';
+      if (info.leapMonth !== sel.m) return sel.y + '년의 윤달은 윤' + info.leapMonth + '월뿐입니다. 윤' + info.leapMonth + '월을 골라 주세요.';
+    }
+    var maxD = SC.lunarMonthDays(sel.y, sel.m, cal === 'lunar_leap');
+    if (sel.d < 1 || sel.d > maxD) return '음력 ' + sel.y + '년 ' + (cal === 'lunar_leap' ? '윤' : '') + sel.m + '월은 ' + maxD + '일까지입니다.';
+    if (!SC.lunarToSolar(sel.y, sel.m, sel.d, cal === 'lunar_leap')) return '음력 날짜를 다시 확인해 주세요.';
+    return '';
+  }
+  function updateLunarHint(prefix){
+    var hint = birthHintEl(prefix);
+    if (!hint) return;
+    if (!birthIsLunar(prefix)){ hint.hidden = true; hint.textContent = ''; hint.className = 'cal-hint'; return; }
+    var sel = lunarSelection(prefix);
+    if (!sel){ hint.hidden = true; hint.textContent = ''; hint.className = 'cal-hint'; return; }
+    var issue = lunarIssue(prefix);
+    if (issue){
+      hint.hidden = false;
+      hint.className = 'cal-hint is-error';
+      hint.textContent = '⚠ ' + issue;
+      return;
+    }
+    var sol = SC.lunarToSolar(sel.y, sel.m, sel.d, birthCalOf(prefix) === 'lunar_leap');
+    hint.hidden = false;
+    hint.className = 'cal-hint';
+    hint.textContent = '→ 양력 ' + sol.y + '년 ' + sol.m + '월 ' + sol.d + '일로 계산됩니다';
+  }
   function syncBirth(prefix){
     var b = birthParts(prefix);
     var s = '';
     if (b.y && b.m && b.d && b.y.value && b.m.value && b.d.value){
-      s = b.y.value + '-' + b.m.value + '-' + b.d.value;
+      if (!birthIsLunar(prefix)){
+        s = b.y.value + '-' + b.m.value + '-' + b.d.value;
+      } else if (!lunarIssue(prefix)){
+        var sel = lunarSelection(prefix);
+        var sol = SC.lunarToSolar(sel.y, sel.m, sel.d, birthCalOf(prefix) === 'lunar_leap');
+        s = sol ? sol.str : '';
+      }
     }
     var hidden = document.getElementById(prefix);
     if (hidden) hidden.value = s;
     markBirthEmpty(prefix);
+    updateLunarHint(prefix);
     return s;
   }
   function birthHasOption(sel, v){
@@ -3533,11 +3732,85 @@
     rebuildBirthDays(prefix, d);
     return syncBirth(prefix);
   }
+  /* 저장된 프로필(양력 birth 또는 음력 cal·lunar)을 드롭다운과 세그먼트에 복원한다 */
+  function restoreBirth(prefix, pr){
+    var cal = (pr.cal === 'lunar' || pr.cal === 'lunar_leap') && /^\d{4}-\d{2}-\d{2}$/.test(String(pr.lunar || '')) ? pr.cal : 'solar';
+    BIRTH_CAL[prefix] = cal;
+    paintCalSeg(prefix);
+    writeBirth(prefix, cal === 'solar' ? (pr.birth || '') : pr.lunar);
+  }
+  /* 드롭다운에서 고른 현재 값을 저장용 메타로 돌려준다 */
+  function birthMetaOf(prefix){
+    var cal = birthCalOf(prefix);
+    if (cal === 'solar') return {cal: 'solar', lunar: ''};
+    var sel = lunarSelection(prefix);
+    return {cal: cal, lunar: sel ? sel.input : ''};
+  }
+  function saveBirthFieldsLS(prefix){
+    var isF = prefix === 'fBirth';
+    var cal = birthCalOf(prefix);
+    var meta = birthMetaOf(prefix);
+    if (cal !== 'solar' && meta.lunar){
+      setLS(isF ? 'sc.p.cal' : 'sc.p2.cal', cal);
+      setLS(isF ? 'sc.p.lunar' : 'sc.p2.lunar', meta.lunar);
+    } else {
+      removeLS(isF ? 'sc.p.cal' : 'sc.p2.cal');
+      removeLS(isF ? 'sc.p.lunar' : 'sc.p2.lunar');
+    }
+  }
+  function paintCalSeg(prefix){
+    var seg = birthCalSegEl(prefix);
+    if (!seg || !seg.querySelectorAll) return;
+    var btns = seg.querySelectorAll('.calbtn');
+    var cal = birthCalOf(prefix);
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-cal') === cal;
+      btns[i].className = 'calbtn' + (on ? ' is-on' : '');
+      btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+  function afterCalChange(prefix){
+    if (prefix === 'fBirth'){
+      var hid = document.getElementById('fBirth');
+      var s = hid ? hid.value : '';
+      if (s && !unlockIsValidFor(s)) resetPaidLock();
+      else syncGoButton();
+    }
+  }
+  /* 양력 / 음력 / 음력(윤달) 세그먼트 선택 */
+  function applyCalType(prefix, cal){
+    var next = (cal === 'lunar' || cal === 'lunar_leap') ? cal : 'solar';
+    BIRTH_CAL[prefix] = next;
+    var b = birthParts(prefix);
+    if (b.y && b.m && b.d){
+      /* 윤달 모드에서 해가 정해져 있고 그 해에 윤달이 있으면 그 달로 맞춰 준다 */
+      if (next === 'lunar_leap' && b.y.value){
+        var lp = SC.lunarLeapMonth(b.y.value);
+        if (lp && b.m.value !== birthPad2(lp)) b.m.value = birthPad2(lp);
+      }
+      rebuildBirthDays(prefix, b.d.value);
+    }
+    paintCalSeg(prefix);
+    var s = syncBirth(prefix);
+    saveBirthFieldsLS(prefix);
+    afterCalChange(prefix);
+    return s;
+  }
   function birthFillState(prefix){
     var b = birthParts(prefix);
     if (!b.y || !b.m || !b.d) return 'none';
     var n = (b.y.value ? 1 : 0) + (b.m.value ? 1 : 0) + (b.d.value ? 1 : 0);
     return n === 0 ? 'none' : (n === 3 ? 'full' : 'partial');
+  }
+  function bindCalSeg(prefix){
+    var seg = birthCalSegEl(prefix);
+    if (!seg || !seg.querySelectorAll) return;
+    var btns = seg.querySelectorAll('.calbtn');
+    for (var i = 0; i < btns.length; i++){
+      (function(btn){
+        btn.addEventListener('click', function(){ applyCalType(prefix, btn.getAttribute('data-cal')); });
+      })(btns[i]);
+    }
   }
   function initBirthSelects(){
     ['fBirth', 'sBirth'].forEach(function(prefix){
@@ -3549,14 +3822,23 @@
       for (var mo = 1; mo <= 12; mo++) months.push([birthPad2(mo), mo + '월']);
       fillBirthSelect(b.y, '년도', years);
       fillBirthSelect(b.m, '월', months);
+      paintCalSeg(prefix);
       rebuildBirthDays(prefix, '');
       syncBirth(prefix);
+      bindCalSeg(prefix);
       (function(pr){
         var sel = birthParts(pr);
         function changed(which){
-          if (which !== 'd') rebuildBirthDays(pr, sel.d.value);
+          if (which !== 'd'){
+            if (which === 'y' && birthCalOf(pr) === 'lunar_leap' && sel.y.value){
+              var lp = SC.lunarLeapMonth(sel.y.value);
+              if (lp && sel.m.value !== birthPad2(lp)) sel.m.value = birthPad2(lp);
+            }
+            rebuildBirthDays(pr, sel.d.value);
+          }
           var s = syncBirth(pr);
           setLS(pr === 'fBirth' ? 'sc.p.birth' : 'sc.p2.birth', s);
+          saveBirthFieldsLS(pr);
           /* 본인 생년월일이 잠금 해제된 날짜와 다르면 잠그고, 같으면 유료 잠금을 유지한다 */
           if (pr === 'fBirth'){
             if (s && !unlockIsValidFor(s)) resetPaidLock();
@@ -3572,7 +3854,7 @@
   function fillForm(pr){
     el.fName.value = pr.name || '';
     setGender(pr.gender === '여' ? '여' : '남');
-    writeBirth('fBirth', pr.birth || '');
+    restoreBirth('fBirth', pr);
     el.fHour.value = (pr.hour === undefined || pr.hour === null || pr.hour === '') ? 'unknown' : String(pr.hour);
     el.fQText.value = pr.qtext || '';
     fillSecond(pr.p2);
@@ -3580,16 +3862,21 @@
     else { setQ(pr.q && pr.q !== 'custom' ? pr.q : 'money'); }
   }
   function collectForm(){
+    var fm = birthMetaOf('fBirth'), sm = birthMetaOf('sBirth');
     var p2 = {
       name: el.sName ? el.sName.value.trim() : '',
       gender: state.p2Gender === '여' ? '여' : '남',
       birth: el.sBirth ? syncBirth('sBirth') : '',
+      cal: sm.cal,
+      lunar: sm.lunar,
       hour: el.sHour ? (el.sHour.value || 'unknown') : 'unknown'
     };
     return {
       name: el.fName.value.trim(),
       gender: state.gender,
       birth: syncBirth('fBirth'),
+      cal: fm.cal,
+      lunar: fm.lunar,
       hour: el.fHour.value,
       q: (state.q === 'custom' || (el.fQText.value.trim() && state.q === 'custom')) ? 'custom' : state.q,
       qtext: el.fQText.value.trim(),
@@ -3606,17 +3893,27 @@
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
   function validate(pr){
-    if (birthFillState('fBirth') === 'partial') return '생년월일(년·월·일)을 모두 선택해 주세요.';
+    var fState = birthFillState('fBirth');
+    if (fState === 'partial') return '생년월일(년·월·일)을 모두 선택해 주세요.';
+    if (birthIsLunar('fBirth')){
+      if (fState === 'none') return '음력 생년월일을 선택해 주세요.';
+      var fIssue = lunarIssue('fBirth');
+      if (fIssue) return fIssue;
+    }
     if (!validBirth(pr.birth)) return '양력 생년월일을 선택해 주세요 (1900~2100년).';
     if (pr.gender !== '남' && pr.gender !== '여') return '성별을 골라 주세요.';
     if (pr.q === 'custom' && !pr.qtext) return '궁금한 질문을 직접 입력하거나 위 칩에서 하나 골라 주세요.';
     if (!pr.q) return '궁금한 질문을 하나 골라 주세요.';
     if (pr.q === 'love' || pr.q === 'child'){
-      if (birthFillState('sBirth') === 'partial'){
-        return (pr.q === 'child' ? '자녀' : '상대방') + '의 생년월일(년·월·일)을 모두 선택해 주세요.';
+      var who = (pr.q === 'child' ? '자녀' : '상대방');
+      var sState = birthFillState('sBirth');
+      if (sState === 'partial') return who + '의 생년월일(년·월·일)을 모두 선택해 주세요.';
+      if (birthIsLunar('sBirth') && sState === 'full'){
+        var sIssue = lunarIssue('sBirth');
+        if (sIssue) return who + '의 ' + sIssue;
       }
       if (pr.p2 && pr.p2.birth && !validBirth(pr.p2.birth)){
-        return (pr.q === 'child' ? '자녀' : '상대방') + '의 양력 생년월일을 다시 확인해 주세요 (1900~2100년).';
+        return who + '의 양력 생년월일을 다시 확인해 주세요 (1900~2100년).';
       }
     }
     return '';
@@ -3923,8 +4220,22 @@
     });
   }
 
+  /* 음력으로 입력한 경우에만 양력 변환일 옆에 붙이는 표기: (음력 YYYY.M.D / 윤달여부) */
+  function lunarTagOf(raw){
+    if (!raw) return '';
+    var cal = raw.cal;
+    if (cal !== 'lunar' && cal !== 'lunar_leap') return '';
+    var lm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw.lunar || ''));
+    if (!lm) return '';
+    return '(음력 ' + lm[1] + '.' + parseInt(lm[2], 10) + '.' + parseInt(lm[3], 10) + ' / ' + (cal === 'lunar_leap' ? '윤달' : '평달') + ')';
+  }
+  function birthDisplayLine(p){
+    var s = '양력 ' + p.birthY + '-' + pad2(p.birthM) + '-' + pad2(p.birthD);
+    var tag = lunarTagOf(p.raw);
+    return tag ? s + ' ' + tag : s;
+  }
   function metaLine(p){
-    var arr = ['양력 ' + p.birthY + '-' + pad2(p.birthM) + '-' + pad2(p.birthD), p.gender];
+    var arr = [birthDisplayLine(p), p.gender];
     arr.push(p.hourBranch ? p.hourBranch + '시(' + SC.HOUR_RANGE[p.hourIdx] + ')' : '태어난 시 모름');
     arr.push('첫 대운 ' + p.daeunSu + '세 ' + (p.forward ? '순행' : '역행'));
     if (p.curDaeun) arr.push('지금 ' + p.curDaeun.gz + ' 대운');
@@ -3949,7 +4260,7 @@
   }
 
   function secondMetaLine(p2){
-    var arr = ['양력 ' + p2.birthY + '-' + pad2(p2.birthM) + '-' + pad2(p2.birthD), p2.gender, '만 ' + p2.age + '세'];
+    var arr = [birthDisplayLine(p2), p2.gender, '만 ' + p2.age + '세'];
     arr.push(p2.hourBranch ? p2.hourBranch + '시(' + SC.HOUR_RANGE[p2.hourIdx] + ')' : '태어난 시 모름');
     return arr.join(' · ');
   }
@@ -4432,6 +4743,8 @@
         name: (pr.p2.name || '').trim() || (p.q.key === 'child' ? '자녀' : '상대방'),
         gender: (pr.p2.gender === '여' ? '여' : '남'),
         birth: pr.p2.birth,
+        cal: pr.p2.cal,
+        lunar: pr.p2.lunar,
         hour: pr.p2.hour || 'unknown'
       };
       p2 = SC.computeFacts(raw2, nowYear);
@@ -4668,6 +4981,8 @@
       name: base.name || '',
       gender: base.gender === '여' ? '여' : '남',
       birth: b,
+      cal: 'solar',
+      lunar: '',
       hour: linkHourValue(base.hour),
       q: linkQuestionKey(base.q, qtext),
       qtext: qtext,
@@ -4675,6 +4990,8 @@
         name: p2raw.name || '',
         gender: p2raw.gender === '여' ? '여' : '남',
         birth: validBirth(p2raw.birth) ? p2raw.birth : '',
+        cal: 'solar',
+        lunar: '',
         hour: linkHourValue(p2raw.hour)
       }
     };
