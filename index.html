@@ -17,14 +17,14 @@
 <meta property="og:url" content="https://ttbo1234-cell.github.io/saju-season/">
 <meta property="og:title" content="계절사주">
 <meta property="og:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=17">
+<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=18">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="계절사주 — 4계절과 우주의 흐름을 담은 기하학 문양">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="계절사주">
 <meta name="twitter:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=17">
+<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=18">
 <!-- PWA (홈 화면에 추가 · 앱처럼 열기) -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -706,6 +706,9 @@
   .dd-dont .dd-tag{background:var(--accent);color:var(--ground-3);}
   .letter-card{border-color:var(--line-2);box-shadow:0 0 0 1.5px var(--key),var(--shadow-soft);}
   .letter-prose p{font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:15.5px;line-height:1.88;letter-spacing:-.005em;}
+  /* ---------- 참고 안내 (면책 고지) — 무료 화면 · 유료 심화 · 저장 HTML · 복사 텍스트 공통 ---------- */
+  .disclaimer{margin:16px 0 0;padding:11px 13px;border-radius:12px;background:var(--fill);border:1px solid var(--line);font-size:12.5px;line-height:1.68;color:var(--quiet);}
+  .disclaimer-tag{display:inline-block;margin:0 6px 0 0;padding:2px 8px;border-radius:9px;background:var(--fill-2);color:var(--text);font-size:11px;font-weight:800;line-height:1.3;vertical-align:1px;}
   /* ---------- v16: 질문 직답 카드 · 시기별 흐름 카드 ---------- */
   .answer-card{border-color:var(--line-2);box-shadow:0 0 0 2px var(--key),0 16px 34px rgba(35,122,104,.20);}
   .answer-card .sec-title{font-size:19px;line-height:1.45;align-items:flex-start;}
@@ -1300,6 +1303,9 @@
         </div>
       </div>
     </section>
+    <div class="disclaimer" role="note" aria-label="참고 안내">
+      <strong class="disclaimer-tag">안내</strong> <span>본 상담 풀이는 명리학에 기반한 참고 안내이며, 모든 내용은 확정된 미래가 아닙니다. 이를 바탕으로 한 최종 판단과 그에 따른 결과의 책임은 본인에게 있음을 참고해 주시기 바랍니다.</span>
+    </div>
   </section>
 
   <section id="viewPaid" class="view" hidden>
@@ -4930,7 +4936,9 @@
     'answer-para': 'margin:0 0 8px;font-size:15px;line-height:1.78;color:#1D2A29;font-weight:500;',
     'answer-season': 'margin:12px 0 0;',
     'timing-card': 'border-color:#237A68;',
-    'letter-prose': 'margin-top:4px;'
+    'letter-prose': 'margin-top:4px;',
+    disclaimer: 'margin:16px 0 0;padding:11px 13px;border-radius:12px;background:#F1F9F7;border:1px solid #D9EBE6;font-size:12.5px;line-height:1.68;color:#4F6462;',
+    'disclaimer-tag': 'display:inline-block;margin:0 6px 0 0;padding:2px 8px;border-radius:9px;background:#E4F4F0;color:#175A4D;font-size:11px;font-weight:800;line-height:1.3;'
   };
 
   function expInlineStyles(html){
@@ -6126,6 +6134,14 @@
     return html;
   }
 
+  /* ---------- 참고 안내 (면책 고지) 문구 — 네 곳(무료 화면 · 유료 심화 · 저장 HTML · 복사 텍스트)이 같은 문장을 쓴다 ---------- */
+  var DISCLAIMER_TEXT = '본 상담 풀이는 명리학에 기반한 참고 안내이며, 모든 내용은 확정된 미래가 아닙니다. 이를 바탕으로 한 최종 판단과 그에 따른 결과의 책임은 본인에게 있음을 참고해 주시기 바랍니다.';
+  function disclaimerHTML(){
+    return '<div class="disclaimer" role="note" aria-label="참고 안내">' +
+      '<strong class="disclaimer-tag">안내</strong> <span>' + DISCLAIMER_TEXT + '</span>' +
+      '</div>';
+  }
+
   function paidSectionsHTML(p, exp){
     var html = '';
     /* 1. 사주 원국표 + 핵심 1줄 */
@@ -6165,6 +6181,9 @@
 
     /* 4. 💌 3번 카드 — 마음을 다독이는 한마디 (짧은 2~3줄 편지) */
     html += letterHTML(p, exp);
+
+    /* 5. 참고 안내 — 유료 심화 화면에서는 편지 카드 아래에, 저장 HTML에서는 맨 아래에 한 번만 둔다 */
+    if (!exp) html += disclaimerHTML();
 
     html += '<p class="note">이 리포트는 입력하신 생년월일·시간대를 절기 근사치로 계산한 체험용 풀이입니다.</p>';
     return html;
@@ -6215,6 +6234,8 @@
     '.deep-list li{padding:9px 12px;border-radius:12px;background:#F1F9F7;border:1px solid #D9EBE6;font-size:14px;line-height:1.64;color:#1D2A29;margin-top:8px;}',
     '.deep-close{margin:12px 0 0;font-size:14px;line-height:1.68;color:#1D2A29;font-weight:600;}',
     '.quote{margin:16px 0 0;padding:6px 12px 2px;font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:14px;color:#4F6462;line-height:1.8;text-align:center;}',
+    '.disclaimer{margin:16px 0 0;padding:11px 13px;border-radius:12px;background:#F1F9F7;border:1px solid #D9EBE6;font-size:12.5px;line-height:1.68;color:#4F6462;}',
+    '.disclaimer-tag{display:inline-block;margin:0 6px 0 0;padding:2px 8px;border-radius:9px;background:#E4F4F0;color:#175A4D;font-size:11px;font-weight:800;line-height:1.3;}',
     '.pillars,.bars,.daeun-scroll{display:block;width:100%;}',
     '.pillars table,.bars table,.daeun-scroll table{width:100%;border-collapse:collapse;}',
     '.pillars th,.pillars td{border:1px solid #D9EBE6;padding:6px 4px;text-align:center;vertical-align:middle;}',
@@ -6278,6 +6299,8 @@
     body += paidIntroHTML(p) + '\n';
     body += paidSectionsHTML(p, true) + '\n';
     body += '<p class="quote">계절사주 · ' + today + ' 내 기기에 저장</p>\n';
+    /* 저장 HTML 맨 아래: 참고 안내(면책 고지) */
+    body += disclaimerHTML() + '\n';
     body = expInlineStyles(body);
     html += '<!DOCTYPE html>\n<html lang="ko" data-wide>\n<head>\n<meta charset="utf-8">\n';
     html += '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n';
@@ -6362,6 +6385,8 @@
     line('■ 4. 💌 마음을 다독이는 한마디');
     letterParas(p).forEach(function(t){ line(t); line(''); });
     line('이 리포트는 입력하신 생년월일·시간대를 절기 근사치로 계산한 체험용 풀이입니다.');
+    line('');
+    line('안내: ' + DISCLAIMER_TEXT);
     return out.join('\n');
   }
 
