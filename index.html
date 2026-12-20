@@ -706,6 +706,16 @@
   .dd-dont .dd-tag{background:var(--accent);color:var(--ground-3);}
   .letter-card{border-color:var(--line-2);box-shadow:0 0 0 1.5px var(--key),var(--shadow-soft);}
   .letter-prose p{font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:15.5px;line-height:1.88;letter-spacing:-.005em;}
+  /* ---------- v16: 질문 직답 카드 · 시기별 흐름 카드 ---------- */
+  .answer-card{border-color:var(--line-2);box-shadow:0 0 0 2px var(--key),0 16px 34px rgba(35,122,104,.20);}
+  .answer-card .sec-title{font-size:19px;line-height:1.45;align-items:flex-start;}
+  .answer-body{margin:12px 0 0;padding:15px 15px 13px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--line);}
+  .answer-headline{margin:0 0 10px;font-family:"Hahmlet","AppleMyungjo","Nanum Myeongjo",Georgia,serif;font-size:18px;font-weight:800;line-height:1.5;letter-spacing:-.015em;color:var(--text);}
+  .answer-para{margin:0 0 8px;font-size:15px;line-height:1.78;letter-spacing:-.01em;color:var(--text);font-weight:500;}
+  .answer-para:last-child{margin-bottom:0;}
+  .answer-season{margin:12px 0 0;}
+  .answer-card .season-seg{padding:8px 2px 7px;}
+  .timing-card{border-color:var(--line-2);box-shadow:var(--shadow-soft);}
 
   .lockhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
   .lockbadge{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;line-height:1.3;border:1px solid var(--line);}
@@ -3830,13 +3840,13 @@
     var out = [];
     var b = p.curBlock;
     var s1 = hon(p) + '은 ' + dayMasterLine(p) + ' 일간으로 ' + p.monthBranch + '월(' + p.monthSeason + ')에 태어나 ' + strengthPhrase(p) + '입니다. ';
-    if (p.strength === '중화') s1 += '어느 한쪽으로 치우치지 않는 중화(中和)의 그릇이라, 어떤 계절이 와도 자기 중심을 잡는 힘이 있습니다.';
-    else s1 += '용신(用神)인 ' + p.yongsin + '(' + ELEM_HANJA[p.yongsin] + ') 기운을 가까이할수록 마음이 편해지고, 부족한 ' + p.weakElem + '(' + ELEM_HANJA[p.weakElem] + ') 자리를 생활 속에서 채워 주면 기운이 한결 고르게 돕니다.';
+    if (p.strength === '중화') s1 += '치우치지 않는 그릇이라 어떤 계절이 와도 중심을 잡는 힘이 있습니다.';
+    else s1 += '용신 ' + p.yongsin + '(' + ELEM_HANJA[p.yongsin] + ') 기운을 가까이할수록 마음이 편해집니다.';
     out.push(s1);
     var s2 = '지금은 ' + b.season + '(' + b.elem + ') 계절 ' + b.ageFrom + '~' + b.ageTo + '세 구간';
-    if (b.fav === true) s2 += ' — 나에게 힘을 보태 주는 순풍의 흐름을 지나고 있습니다. 이 기운을 붙잡고 미뤄 둔 일을 하나씩 꺼내 보세요.';
-    else if (b.fav === false) s2 += ' — 조금 버거운 바람이 부는 때입니다. 서두르지 말고 몸과 마음을 아끼며 내실을 다지면, 이 시기를 건너는 동안 오히려 뿌리가 깊어집니다.';
-    else s2 += ' — 치우침 없이 흐르는 계절입니다. 수입과 지출, 일과 쉼의 균형을 스스로 맞춰 가면 흐름이 기회로 바뀝니다.';
+    if (b.fav === true) s2 += ' — 순풍의 흐름을 지나고 있으니 미뤄 둔 일을 하나씩 꺼내 보세요.';
+    else if (b.fav === false) s2 += ' — 조금 버거운 바람이 부니 서두르지 말고 몸과 마음을 아끼며 내실을 다지세요.';
+    else s2 += ' — 치우침 없이 흐르는 계절이니 수입과 지출, 일과 쉼의 균형을 스스로 맞춰 가세요.';
     out.push(s2);
     out.push(LETTER_CLOSING);
     return out;
@@ -3932,14 +3942,13 @@
   }
   function buildPreview(p){
     var hasJob = (p.q.key === 'child') || (p.age >= 25 && p.age <= 32);
-    var topicDesc = p.q.key === 'custom'
-      ? '직접 입력하신 「' + p.q.text + '」 질문에 과거의 흐름·지금 계절과 대운·교운기·오행 균형을 근거로 답하는 맞춤 통합 심화'
-      : '선택하신 「' + p.q.label + '」 질문에 과거의 흐름·지금 계절과 대운·교운기·오행 균형을 근거로 답하는 맞춤 통합 심화';
+    var qtxt = (p.q.key === 'custom') ? (p.q.text || p.q.label || '내 질문') : (p.q.label || '내 질문');
+    var y0 = p.Y || 2026;
     return [
-      {no:'①', title:'한눈에 보는 결론 · 30년 계절 위치', desc:'봄·여름·가을·겨울 30년 계절 막대 위에 표시된 지금 위치와 다음 대운 전환, 질문에 대한 두괄식 한 줄 결론, 지금 할 것과 피할 것'},
-      {no:'②', title:'내 질문 맞춤 통합 심화 (과거·대운·교운기·오행 반영)', desc: topicDesc},
-      {no:'③', title:'2026~2029 세운 변화와 질문 맞춤 대비법', desc:'해마다 다른 10개 십성 세운과 원국 합·충·형, 용신·기신 결론' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '') + (hasJob ? ' · 29~30세 직업 결정 조언' : '')},
-      {no:'④', title:'마음을 다독이는 한마디', desc:'원국의 기운과 지금 계절 흐름에 맞춘 따뜻한 응원의 편지'}
+      {no:'①', title:'내 질문에 대한 직접 답변', desc:'「' + qtxt + '」에 원국·대운·오행을 통합해 결론부터 바로 답하는 2~3문단 직답'},
+      {no:'②', title:'가장 잘 풀리는 시기와 ' + y0 + '~' + (y0 + 3) + ' 흐름', desc:'질문의 답이 열리는 시기·달과 해마다 달라지는 10개 십성·원국 합·충·형' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '') + (hasJob ? ' · 29~30세 직업 결정 조언' : '')},
+      {no:'③', title:'지금 할 일·피할 일 핵심 한 줄', desc:'질문에 맞춘 ✅ 지금 할 것과 ⛔ 피할 것, 한 줄씩'},
+      {no:'④', title:'마음을 다독이는 한마디', desc:'원국의 기운과 지금 계절 흐름에 맞춘 짧은 응원의 편지'}
     ];
   }
 
@@ -4031,6 +4040,7 @@
     lunarToSolar: lunarToSolar, lunarMonthDays: lunarMonthDays, lunarLeapMonth: lunarLeapMonth, lunarYearInfo: lunarYearInfo,
     Q_EXAMPLES: Q_EXAMPLES, glanceAnswer: glanceAnswer, glanceQuestionText: glanceQuestionText, glanceDoDont: glanceDoDont, glanceTopic: glanceTopic,
     seasonNowLine: seasonNowLine, seasonBarHTML: seasonBarHTML, seasonBarText: seasonBarText, letterParas: letterParas, pillarSummaryLine2: pillarSummaryLine2, focusParas: focusParas, focusParts: focusParts,
+    buildDirectAnswer: buildDirectAnswer, directYearRows: directYearRows, answerCardHTML: answerCardHTML, timingCardHTML: timingCardHTML, daMonthRuns: daMonthRuns, daFirstOpen: daFirstOpen, daIntent: daIntent,
     QUESTIONS: QUESTIONS, SEASON_ELEM: SEASON_ELEM, HEALTH_INFO: HEALTH_INFO,
     unlockCodeFor: unlockCodeFor, unlockCodesForToday: unlockCodesForToday, isValidUnlockCode: isValidUnlockCode,
     kstDateStr: kstDateStr, UNLOCK_SALT: UNLOCK_SALT
@@ -4914,6 +4924,12 @@
     'dd-dont': 'background:#FDF3EE;border:1px solid #D9EBE6;',
     'dd-tag': 'display:inline-block;margin:0 6px 0 0;font-size:11.5px;font-weight:800;line-height:1.3;padding:3px 9px;border-radius:9px;background:#237A68;color:#FFFFFF;',
     'letter-card': 'border-color:#237A68;',
+    'answer-card': 'border-color:#237A68;',
+    'answer-body': 'margin:12px 0 0;padding:14px 14px 12px;border-radius:14px;background:#FDF3EE;border:1px solid #D9EBE6;',
+    'answer-headline': "margin:0 0 10px;font-family:'Hahmlet',Georgia,'Apple SD Gothic Neo',serif;font-size:18px;font-weight:800;line-height:1.5;color:#1D2A29;",
+    'answer-para': 'margin:0 0 8px;font-size:15px;line-height:1.78;color:#1D2A29;font-weight:500;',
+    'answer-season': 'margin:12px 0 0;',
+    'timing-card': 'border-color:#237A68;',
     'letter-prose': 'margin-top:4px;'
   };
 
@@ -5062,7 +5078,7 @@
       '<div class="card-head">' +
         '<div class="who"><h2>' + esc(hon(p)) + '의 심화 리포트</h2><p class="meta">' + esc(p.q.emoji + ' ' + p.q.label + ' · ' + metaLine(p)) + '</p></div>' +
       '</div>' +
-      '<p class="lead">무료 분석에서 미리 보여 드린 네 가지 기본항목을 질문에 맞춰 하나로 잇고 통합해 풀어 드립니다. 사주 원국표와 핵심 요약, 한눈에 보는 결론(30년 계절 위치와 두괄식 한 줄 결론, 지금 할 것·피할 것), 질문에 맞춘 통합 심화(과거의 흐름·지금 계절과 대운·교운기·오행 균형을 근거로), 2026~2029 세운 흐름과 질문 맞춤 대비법, 그리고 마음을 다독이는 한마디까지 담았습니다.</p>' +
+      '<p class="lead">무료 분석에서 미리 보여 드린 네 가지 기본항목을 새 구조로 담았습니다. 사주 원국표와 핵심 한 줄, 맨 앞에서 질문에 결론부터 바로 답하는 직접 답변, 질문과 이어지는 2026~2029 시기별 흐름, 지금 할 것·피할 것, 그리고 마음을 다독이는 한마디까지 — 내 질문의 답부터 먼저 보실 수 있습니다.</p>' +
       '</section>';
   }
 
@@ -5082,7 +5098,899 @@
       '</section>';
   }
 
-  /* ---------- 1) 사주 원국표 (+ 핵심 2줄 요약) ---------- */
+  /* ============================================================
+     v16: 질문에 대한 직접 답변 엔진 (buildDirectAnswer)
+     - 질문 문장의 핵심 의도를 읽어 결론부터 1:1로 답한다.
+     - 과거 20년 대운 나열·교운기 일반론·오행/건강 나열·장황한 대비법은
+       별도 문단으로 내지 않고, 직답 문장 안의 짧은 근거 구절로만 녹인다.
+     ============================================================ */
+  function daMonthsList(){
+    return [
+      {b:'寅', m:2, sea:'봄'}, {b:'卯', m:3, sea:'봄'}, {b:'辰', m:4, sea:'봄'},
+      {b:'巳', m:5, sea:'여름'}, {b:'午', m:6, sea:'여름'}, {b:'未', m:7, sea:'여름'},
+      {b:'申', m:8, sea:'가을'}, {b:'酉', m:9, sea:'가을'}, {b:'戌', m:10, sea:'가을'},
+      {b:'亥', m:11, sea:'겨울'}, {b:'子', m:12, sea:'겨울'}, {b:'丑', m:1, sea:'겨울'}
+    ];
+  }
+  function daJehuShort(sea){
+    if (sea === '봄') return '봄생이라 간·담 열과 두통·알레르기 주의.';
+    if (sea === '여름') return '여름생이라 심혈관·불면·탈수 주의.';
+    if (sea === '가을') return '가을생이라 폐·기관지·피부 건조 주의.';
+    if (sea === '겨울') return '겨울생이라 냉증·부종과 신장·허리 시림 주의.';
+    return '';
+  }
+  function daJosa(gz, withB, withoutB){ return josa((typeof GZ_KOR !== 'undefined' && GZ_KOR[gz]) || gz, withB, withoutB); }
+  function daDayTrait(grp){
+    return {
+      '비겁':'배우자를 동료처럼 대등한 눈으로 보는 자리',
+      '식상':'배우자에게 표현이 풍부하고 함께 즐길 거리를 만드는 자리',
+      '재성':'현실적이고 살림·재물을 함께 챙기는 자리',
+      '관성':'책임 있는 인연을 원하거나 배우자에게 기대는 자리',
+      '인성':'배우자에게 보살핌과 안정을 받는 자리'
+    }[grp] || '';
+  }
+  function daNowInfo(){
+    try {
+      var d = new Date();
+      return {y: d.getFullYear(), idx: (((d.getMonth() + 1) - 2) % 12 + 12) % 12};
+    } catch(e){ return null; }
+  }
+  function daYearInfo(p, year){
+    if (p.yearsByYear && p.yearsByYear[year]) return p.yearsByYear[year];
+    var gi = yearGzIdx(year);
+    var stem = STEMS[gi % 10], branch = BRANCHES[gi % 12];
+    var ss = sipseong(p.dayStem, stem), bs = sipseong(p.dayStem, mainHidden(branch));
+    return {year: year, gz: stem + branch, stem: stem, branch: branch, stemSip: ss, branchSip: bs,
+      stemGrp: GROUP_OF_SIP[ss], branchGrp: GROUP_OF_SIP[bs],
+      stemFav: p.isFav(STEM_ELEM[stem]), branchFav: p.isFav(BRANCH_ELEM[branch]),
+      clashes: [], haps: [], bok: []};
+  }
+  function daMonthState(p, mb){
+    var el = BRANCH_ELEM[mb.b];
+    return {b: mb.b, m: mb.m, sea: mb.sea, el: el, grp: groupOfElem(p.dayElem, el),
+      fav: p.isFav(el), yong: (p.strength !== '중화') && (el === p.yongsin || el === p.huisin)};
+  }
+  function daRunInfo(year, from, to){
+    var M = daMonthsList();
+    var brs = [], i, seaFrom = M[from].sea, seaTo = M[to].sea;
+    for (i = from; i <= to; i++) brs.push(M[i].b);
+    var m1 = M[from].m, m2 = M[to].m, span, outYear = year;
+    if (from === to){
+      span = m1 + '월';
+      if (M[from].b === '丑') outYear = year + 1;
+    } else if (to === M.length - 1 && m2 === 1){
+      span = m1 + '월~이듬해 1월';
+    } else {
+      span = m1 + '~' + m2 + '월';
+    }
+    var seaTxt = seaFrom === seaTo ? seaFrom : (seaFrom + '~' + seaTo);
+    var brTxt = brs.join('·');
+    return {year: year, outYear: outYear, from: from, to: to, span: span, season: seaTxt,
+      branches: brTxt, text: outYear + '년 ' + span + ' 무렵(' + seaTxt + '·' + brTxt + '월)'};
+  }
+  function daFilterPast(p, year, idxs){
+    var nm = daNowInfo();
+    if (!nm || year !== p.Y || nm.y !== p.Y) return idxs;
+    return idxs.filter(function(i){ return i >= nm.idx; });
+  }
+  function daIdxToRuns(year, idxs){
+    var runs = [], k;
+    for (k = 0; k < idxs.length; k++){
+      var i = idxs[k], last = runs[runs.length - 1];
+      if (last && i === last.to + 1) last.to = i;
+      else runs.push({from: i, to: i});
+    }
+    return runs.map(function(r){ return daRunInfo(year, r.from, r.to); });
+  }
+  /* 한 해에서 targetGroups(재성·관성 등) 또는 용신·희신이 들어오는 달 구간 */
+  function daMonthRuns(p, year, targets){
+    var states = daMonthsList().map(function(mb){ return daMonthState(p, mb); });
+    var idxs = [], i;
+    targets = targets || [];
+    for (i = 0; i < states.length; i++){ if (states[i].fav !== false && targets.indexOf(states[i].grp) >= 0) idxs.push(i); }
+    if (!idxs.length) for (i = 0; i < states.length; i++){ if (states[i].yong || states[i].fav === true) idxs.push(i); }
+    if (!idxs.length) for (i = 0; i < states.length; i++){ if (states[i].fav !== false) idxs.push(i); }
+    idxs = daFilterPast(p, year, idxs);
+    return daIdxToRuns(year, idxs);
+  }
+  /* 한 해에서 기신·구신이거나 부담이 되는 '쉬어 갈 달' 구간 */
+  function daRestRuns(p, year, targets){
+    var states = daMonthsList().map(function(mb){ return daMonthState(p, mb); });
+    var idxs = [], i;
+    for (i = 0; i < states.length; i++){ if (states[i].fav === false) idxs.push(i); }
+    if (!idxs.length){
+      for (i = 0; i < states.length; i++){
+        var s = states[i];
+        if (targets && targets.indexOf(s.grp) >= 0) continue;
+        if (s.grp === '관성' || s.grp === '인성') idxs.push(i);
+      }
+    }
+    if (!idxs.length) for (i = 0; i < states.length; i++){ if (states[i].grp === '관성') idxs.push(i); }
+    idxs = daFilterPast(p, year, idxs);
+    return daIdxToRuns(year, idxs);
+  }
+  function daFirstOpen(p, targets, startYear){
+    var sy = startYear || p.Y;
+    for (var y = sy; y <= p.Y + 6; y++){
+      var runs = daMonthRuns(p, y, targets);
+      if (runs.length) return {year: y, runs: runs, first: runs[0]};
+    }
+    return {year: p.Y, runs: [], first: null};
+  }
+  function daRunsText(runs, max){
+    var arr = [];
+    for (var i = 0; i < runs.length && i < (max || 2); i++) arr.push(runs[i].text);
+    return arr.join(', ');
+  }
+  function daRunShort(r){ return r.outYear + '년 ' + r.span + '(' + r.season + ')'; }
+  function daRunsShort(runs, max){
+    var arr = [];
+    for (var i = 0; i < runs.length && i < (max || 3); i++) arr.push(runs[i].span + '(' + runs[i].season + ')');
+    return arr.join('·');
+  }
+  function daYearFromText(p, txt){
+    var t = String(txt || '');
+    var m = /(20\d{2})\s*년/.exec(t);
+    if (m){ var y = parseInt(m[1], 10); if (y >= p.Y && y <= p.Y + 6) return {year: y, label: y + '년'}; }
+    if (/내년|명년/.test(t)) return {year: p.Y + 1, label: '내년(' + (p.Y + 1) + '년)'};
+    if (/올해|금년/.test(t)) return {year: p.Y, label: '올해(' + p.Y + '년)'};
+    return null;
+  }
+  function daYearScore(p, I, targets){
+    var sc = 0;
+    if (p.strength !== '중화'){
+      if (I.stemFav === true) sc += 2; else if (I.stemFav === false) sc -= 2;
+      if (I.branchFav === true) sc += 2; else if (I.branchFav === false) sc -= 2;
+    }
+    if (targets && targets.indexOf(I.stemGrp) >= 0) sc += 1;
+    if (targets && targets.indexOf(I.branchGrp) >= 0) sc += 2;
+    if (I.haps && I.haps.length) sc += 1;
+    if (I.clashes && I.clashes.length) sc -= 1;
+    return sc;
+  }
+  function daBestYear(p, targets){
+    var best = p.years[0], bs = -99;
+    for (var i = 0; i < p.years.length; i++){
+      var sc = daYearScore(p, p.years[i], targets);
+      if (sc > bs){ bs = sc; best = p.years[i]; }
+    }
+    return best;
+  }
+  function daWorstYear(p, targets){
+    var worst = p.years[0], ws = 999;
+    for (var i = 0; i < p.years.length; i++){
+      var sc = daYearScore(p, p.years[i], targets);
+      if (sc < ws){ ws = sc; worst = p.years[i]; }
+    }
+    return worst;
+  }
+  function daFavPhrase(p, I){
+    if (p.strength === '중화') return '중화라 흐름을 가리지 않고 무난한';
+    var t = (I.stemFav === true ? 1 : 0) + (I.branchFav === true ? 1 : 0);
+    var f = (I.stemFav === false ? 1 : 0) + (I.branchFav === false ? 1 : 0);
+    if (t === 2) return '용신·희신이 들어와 힘을 보태는';
+    if (f === 2) return '기신·구신이 겹쳐 부담이 되는';
+    if (t === 1) return '좋은 기운과 부담이 섞여 기회가 되는';
+    return '기운이 엇갈려 조심스러운';
+  }
+  function daYearShort(p, I){
+    if (p.strength === '중화'){
+      if (I.clashes && I.clashes.length) return '충이 걸려 변화가 큰 해';
+      if (I.haps && I.haps.length) return '합이 들어와 묶이고 성사되기 좋은 해';
+      return '중화로 무난하게 흐르는 해';
+    }
+    if (I.stemFav === true && I.branchFav === true) return '용신·희신이 들어와 미뤄 둔 일을 꺼내기 좋은 해';
+    if (I.stemFav === false && I.branchFav === false) return '기신·구신이 겹쳐 확장보다 기본을 지키는 해';
+    return '기회와 부담이 섞여 한 걸음씩 확인하며 가는 해';
+  }
+  function daYearJudge(p, I){
+    return I.year + ' ' + I.gz + '(' + sipFull(I.stemSip) + '·' + sipFull(I.branchSip) + ')는 ' + daYearShort(p, I) + '입니다.';
+  }
+  function daContrastYearLine(p, I){
+    return I.year + '년 ' + I.gz + daJosa(I.gz, '은', '는') + ' 천간 ' + sipFull(I.stemSip) + '·지지 ' + sipFull(I.branchSip) + '으로 ' + yearFavWord(p, I) + ' 흐름이고, ' + seunNatalShort(p, I) + '입니다.';
+  }
+  function daDayRelationYears(p){
+    var hap = [], chong = [];
+    p.years.forEach(function(I){
+      var rel = gzRelations(p, I.gz);
+      if (rel.haps.some(function(h){ return h.indexOf('일주') === 0; })) hap.push(I);
+      if (rel.clashes.some(function(h){ return h.indexOf('일주') === 0; })) chong.push(I);
+    });
+    return {hap: hap, chong: chong};
+  }
+  function daRelYears(p, pillar, kind){
+    var arr = [];
+    p.years.forEach(function(I){
+      var rel = gzRelations(p, I.gz);
+      var src = kind === 'chong' ? rel.clashes : rel.haps;
+      if (src.some(function(h){ return h.indexOf(pillar) === 0; })) arr.push(I);
+    });
+    return arr;
+  }
+  function daSpouseGroup(p){ return p.gender === '남' ? '재성' : '관성'; }
+  function daSpouseLabel(p){ return p.gender === '남' ? '배우자성 재성' : '배우자성 관성'; }
+  function daDayHapRuns(p, year){
+    var M = daMonthsList(), idxs = [];
+    for (var i = 0; i < M.length; i++){
+      if (HAP_BRANCH[M[i].b] === p.dayBranch) idxs.push(i);
+    }
+    idxs = daFilterPast(p, year, idxs);
+    return daIdxToRuns(year, idxs);
+  }
+  function daMonthText(runs, fallback){
+    if (runs && runs.length) return runs[0].text;
+    return fallback || '';
+  }
+
+  /* ---------- 의도 분류 ---------- */
+  function daIntent(p, qKey, txt){
+    var key = qKey || (p.q && p.q.key) || 'money';
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    var has = function(re){ return re.test(t); };
+    if (!t){
+      if (key === 'money') return 'money_why';
+      if (key === 'career') return 'career_change';
+      if (key === 'love') return 'love_general';
+      if (key === 'health') return 'health';
+      if (key === 'year') return 'year_plan';
+      if (key === 'child') return 'child_career';
+    }
+    if (has(/자녀|아이|아들|딸|자식|입시|수능|학원|학교/) && !has(/돈|목돈|재물|투자/)){
+      if (has(/부딪|갈등|싸우|싫어|안 통|말이 안/) && !has(/적성|진로|재능/)) return 'child_conflict';
+      if (has(/입시|수능|시험|성적|학업|공부|합격/)) return 'child_exam';
+      return 'child_career';
+    }
+    if (key === 'child') return 'child_career';
+    if (has(/이직|전직|옮기|옮길|퇴사|사직|직장\s*바꾸|직장\s*옮|버틸|버텨|새로\s*시작|이\s*회사/)) return 'career_change';
+    if (has(/창업|개업|사업\s*시작|사업을|동업|가게|장사|법인|사업 확장/)) return 'career_startup';
+    if (has(/결혼|약혼|혼인|상견례|프로포즈/)) return 'love_marriage';
+    if (has(/재회|다시\s*연락|연락\s*(올|오|될|와)|헤어|이별|썸|짝사랑|고백|만남/)) return 'love_reunion';
+    if (has(/배우자|남편|아내|부부/) || (key === 'love' && has(/부딪|갈등|자주\s*싸/))) return 'love_conflict';
+    if (has(/건강|체력|지치|병원|수술|검진|아프|수면|불면|질환|다이어트|피곤/)) return 'health';
+    if (has(/시험|자격|공부|대학|대입|편입|합격|취업\s*준비/)) return 'exam';
+    if (has(/돈|목돈|재물|자금|수입|월급|연봉|대출|빚|상환|투자|주식|코인|펀드|증권|재테크|현금|저축/)){
+      if (has(/투자|주식|코인|펀드|증권|재테크/)) return 'money_invest';
+      if (has(/언제|시기|몇\s*월|달|풀릴|풀려|붙는|들어오|돌아오|언제쯤/)) return 'money_timing';
+      return 'money_why';
+    }
+    if (has(/이사|집|부동산|전세|월세|매매|아파트|청약|임대/)){
+      if (has(/언제|시기|달|몇\s*월/)) return 'year_month';
+      return 'house';
+    }
+    if (has(/챙겨야|미뤄야|미뤄\s*둘|미룰|큰\s*결정|할\s*일|계획/)) return 'year_plan';
+    if (has(/언제|시기|몇\s*월|달|움직여야|쉬어/)) return 'year_month';
+    if (has(/사람|인간관계|친구|동료|상사|부하|인연/)) return 'people';
+    if (has(/할까|해도|될까|괜찮|가능|어떨까|어때|궁금/)) {
+      if (key === 'money') return 'money_timing';
+      if (key === 'career') return 'career_change';
+      if (key === 'love') return 'love_general';
+      if (key === 'health') return 'health';
+      if (key === 'year') return 'year_plan';
+      if (key === 'child') return 'child_career';
+      return 'decision_general';
+    }
+    if (key === 'money') return 'money_why';
+    if (key === 'career') return 'career_change';
+    if (key === 'love') return 'love_general';
+    if (key === 'health') return 'health';
+    if (key === 'year') return 'year_plan';
+    if (key === 'child') return 'child_career';
+    return 'general';
+  }
+  function daTopicForIntent(p, key, intent, txt){
+    var map = {
+      money_why: 'money', money_timing: 'money', money_invest: 'money',
+      career_change: 'career', career_startup: 'career', exam: 'career',
+      love_general: 'love', love_marriage: 'love', love_reunion: 'love', love_conflict: 'love',
+      health: 'health', child_career: 'child', child_conflict: 'child', child_exam: 'child',
+      year_plan: 'year', year_month: 'year', house: 'money', people: 'year', timing: null
+    };
+    if (map[intent]) return map[intent];
+    if (intent === 'timing' || intent === 'decision_general' || intent === 'general'){
+      if (key === 'custom' || !key){
+        var hits = analyzeCustom(txt || '');
+        return (hits[0] && hits[0].topic) || 'year';
+      }
+      return key;
+    }
+    return key || 'year';
+  }
+
+  /* ---------- 의도별 직답 ---------- */
+  function daMoneyReason(p){
+    var c = p.sipCount, reasons = [];
+    var bi = c['비겁'], sik = c['식상'], jae = c['재성'], ins = c['인성'];
+    if (p.strength === '신약' && (jae + sik) >= 4) reasons.push('재다신약(財多身弱)이라 돈이 들어와도 감당할 힘(체력·현금 기반)이 먼저 지쳐 새는 구조');
+    if (bi >= 2) reasons.push('비겁 ' + bi + '개가 재성을 나눠 먹는 자리(' + placesShort(sipPlaces(p, '비겁')) + ')');
+    if (sik >= 2) reasons.push('식상 ' + sik + '개로 버는 만큼 지출·투자로 먼저 나가는 자리');
+    if (jae === 0) reasons.push('원국에 재성이 뚜렷하지 않아 돈이 손을 거쳐 지나가는 구조');
+    else if (jae === 1) reasons.push('재성이 1개로 얇아 들어와도 지키는 힘이 약한 구조');
+    if (ins === 0) reasons.push('인성(계획·문서·비상금)이 원국에 없어 번 돈을 담아 둘 틀이 약한 구조');
+    if (p.over.indexOf('토') >= 0) reasons.push('토(土)가 과다해 자금이 부동산·고정비에 묶이기 쉬운 구조');
+    if (p.lack.indexOf('수') >= 0) reasons.push('수(水)가 없어 현금 유동성이 마르기 쉬운 구조');
+    if (p.strength === '신약') reasons.push('신약해 돈을 밀고 나갈 체력이 먼저 지치는 구조');
+    if (!reasons.length) reasons.push('재성 ' + jae + '개 · 식상 ' + sik + '개로 벌 만큼 벌지만 나가는 통로가 여러 곳이라 차곡차곡 쌓이지 않는 구조');
+    return reasons;
+  }
+  function daMoneyWhy(p, txt){
+    var c = p.sipCount;
+    var reasons = daMoneyReason(p);
+    var top = reasons[0], second = reasons[1] || '';
+    var headline = hon(p) + ' 사주에서 돈이 잘 안 모이는 가장 큰 이유는 ' + top + '입니다.';
+    var paras = [];
+    paras.push('원국은 ' + dayMasterLine(p) + ' 일간 ' + p.monthBranch + '월(' + p.monthSeason + ') ' + strengthPhrase(p) + '이고, 재성 ' + c['재성'] + '개(' + sipPair(p, '재성') + ') · 식상 ' + c['식상'] + '개 · 비겁 ' + c['비겁'] + '개 · 인성 ' + c['인성'] + '개입니다. ' +
+      (second ? '여기에 ' + second + '도 겹칩니다. ' : '') +
+      (p.strength !== '중화' ? '용신은 ' + p.yongsin + '(' + ELEM_HANJA[p.yongsin] + '), 기신은 ' + p.gisin + '(' + ELEM_HANJA[p.gisin] + ')이라 ' + p.yongsin + ' 기운을 채우는 쪽이 돈을 담는 그릇을 키웁니다.' : '중화라 수입과 지출의 균형을 스스로 맞추는 구조입니다.'));
+    var fo = daFirstOpen(p, ['재성']);
+    var bestY = daBestYear(p, ['재성']);
+    var s2 = '';
+    if (fo.first){
+      var foI = daYearInfo(p, fo.year);
+      s2 = '돈이 붙는 문은 ' + fo.first.text + '에 가장 먼저 열립니다. ';
+      if (fo.first.outYear > p.Y) s2 += '올해 ' + p.Y + ' ' + p.years[0].gz + '는 ' + yearFavWord(p, p.years[0]) + ' 흐름이라 씨앗을 심는 해이고, 실제로 돈이 붙는 때는 ' + fo.first.outYear + '년 ' + fo.first.span + '부터입니다. ';
+      s2 += fo.year + '년 ' + foI.gz + '(' + foI.stemSip + '·' + foI.branchSip + ')' + daJosa(foI.gz, '이', '가') + ' ' + daFavPhrase(p, foI) + ' 해이고, ' + (fo.year === bestY.year ? p.Y + '~' + (p.Y + 3) + ' 중 가장 좋은 해도 ' + bestY.year + '년입니다.' : p.Y + '~' + (p.Y + 3) + ' 중 가장 좋은 해는 ' + bestY.year + '년 ' + bestY.gz + '입니다.');
+    } else {
+      s2 = p.Y + '~' + (p.Y + 3) + ' 중 가장 좋은 해는 ' + bestY.year + '년 ' + bestY.gz + '입니다.';
+    }
+    paras.push(s2);
+    paras.push('그때까지는 수입의 3~6개월치 현금을 분리해 두고, 동업·보증·지인 대출과 과시성 지출을 먼저 막는 것이 순서입니다.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.money, dont: GLANCE_DONT.money};
+  }
+  function daMoneyTiming(p, txt){
+    var yh = daYearFromText(p, txt);
+    var targets = ['재성'];
+    var yr = yh ? yh.year : null;
+    var runs = [];
+    if (yr) runs = daMonthRuns(p, yr, targets);
+    var fo = null;
+    if (!runs.length){ fo = daFirstOpen(p, targets, yr || p.Y); yr = fo.year; runs = fo.runs; }
+    var first = runs[0];
+    var I = daYearInfo(p, yr);
+    var headline = '가장 먼저 돈이 풀리는 시점은 ' + daRunShort(first) + '입니다.';
+    var paras = [];
+    paras.push(daContrastYearLine(p, I));
+    var p2 = '그해 돈이 열리는 달은 ' + daRunsShort(runs, 3) + '입니다. 가장 좋은 달은 ' + first.span + '(' + first.branches + '월)이고, 이 달에 소득·계약·단가의 조건을 서면으로 확정하면 돈이 붙기 시작합니다.';
+    if (runs.length > 1) p2 += ' 이어 ' + runs[1].span + '에도 한 번 더 문이 열립니다.';
+    paras.push(p2);
+    var bestY = daBestYear(p, targets);
+    var worstY = daWorstYear(p, targets);
+    var s3 = '2026~2029 기운은 ' + p.years.map(function(Y){ return Y.year + ' ' + yearFavWord(p, Y); }).join(' → ') + ' 순서이고, 가장 좋은 해는 ' + bestY.year + '년 ' + bestY.gz + '입니다.';
+    if (worstY.year !== bestY.year) s3 += ' ' + worstY.year + '년 ' + worstY.gz + daJosa(worstY.gz, '은', '는') + ' 부담이 큰 해라 큰 지출·보증은 그 전에 정리하세요.';
+    paras.push(s3);
+    return {headline: headline, paras: paras, do: '문이 열리는 달 전에 수입의 3~6개월치 현금과 계약 조건을 미리 정해 두세요.', dont: '충(沖)이 걸린 달과 부담이 큰 해에는 큰 지출·보증·신규 투자를 미루세요.'};
+  }
+  function daMoneyInvest(p, txt){
+    var c = p.sipCount, I0 = p.years[0];
+    var targets = ['재성'];
+    var bothFalse = p.strength !== '중화' && I0.stemFav === false && I0.branchFav === false;
+    var bothTrue = p.strength !== '중화' && I0.stemFav === true && I0.branchFav === true;
+    var headline;
+    if (bothFalse) headline = '올해는 투자를 늘리기보다 현금을 지키는 편이 안전합니다.';
+    else if (bothTrue && !I0.clashes.length) headline = '늘려도 되지만 한 곳에 몰아넣지 말고 비중은 절반 이하로 두세요.';
+    else if (bothTrue) headline = '기운은 좋지만 충(沖)이 걸려 변동성이 크니 소액 분산만 하세요.';
+    else if (p.strength === '중화') headline = '지금은 공격적으로 늘리기보다 확실한 곳에만 소액 분산하고 현금을 남겨 두세요.';
+    else headline = '절반만 움직이며 현금을 남겨 두는 편이 좋습니다.';
+    var paras = [];
+    paras.push(daYearJudge(p, I0) + ' ' + daContrastYearLine(p, I0));
+    paras.push('투자 판단은 재성 ' + c['재성'] + '개(' + sipPair(p, '재성') + ') · 비겁 ' + c['비겁'] + '개 구조에서 나옵니다. ' +
+      (c['비겁'] >= 2 ? '비겁이 ' + c['비겁'] + '개라 지인 권유·동업·과시성 지출로 새기 쉬우니 보증과 몰아넣기는 피하세요.' : '한 곳에 몰아넣기보다 나눠 두면 새는 돈을 줄일 수 있습니다.') +
+      (p.over.indexOf('토') >= 0 ? ' 토(土) 과다로 자금이 부동산에 묶이기 쉬우니 유동성을 함께 두세요.' : '') +
+      (p.lack.indexOf('수') >= 0 ? ' 수(水)가 없어 비상금 통장을 따로 두는 것이 특히 중요합니다.' : ''));
+    var fo = daFirstOpen(p, targets);
+    if (fo.first) paras.push('새 목돈의 문은 ' + fo.first.text + '에 가장 먼저 열립니다. 그 전까지는 현금 비중을 지키세요.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.money, dont: GLANCE_DONT.money};
+  }
+  function daMoveScore(p, I){
+    var sc = 0, i;
+    if (p.strength !== '중화'){
+      if (I.stemFav === true) sc += 1; else if (I.stemFav === false) sc -= 1;
+      if (I.branchFav === true) sc += 1; else if (I.branchFav === false) sc -= 1;
+    }
+    if (I.stemGrp === '관성') sc += 1;
+    if (I.branchGrp === '관성') sc += 2;
+    if (I.stemGrp === '식상') sc += 1;
+    for (i = 0; i < (I.clashes || []).length; i++){
+      var c = I.clashes[i], cp = (typeof c === 'string') ? c : c.pillar;
+      sc -= (cp === '월주' || cp === '일주') ? 2 : 1;
+    }
+    for (i = 0; i < (I.haps || []).length; i++){
+      var h = I.haps[i], hp = (typeof h === 'string') ? h : h.pillar;
+      if (hp === '월주' || hp === '일주') sc += 1;
+    }
+    return sc;
+  }
+  function daCareerChange(p, txt){
+    var c = p.sipCount, I0 = p.years[0];
+    var scored = p.years.map(function(I){ return {I: I, sc: daMoveScore(p, I)}; });
+    var bestFuture = null, bestCur = scored[0];
+    for (var i = 1; i < scored.length; i++){ if (scored[i].sc > bestCur.sc) bestCur = scored[i]; }
+    for (var j = 0; j < scored.length; j++){
+      if (scored[j].I.year > p.Y && scored[j].sc >= 3 && (!bestFuture || scored[j].sc > bestFuture.sc)) bestFuture = scored[j];
+    }
+    if (!bestFuture){
+      for (var k = 0; k < scored.length; k++){ if (scored[k].I.year > p.Y && (!bestFuture || scored[k].sc > bestFuture.sc)) bestFuture = scored[k]; }
+    }
+    var nowGood = scored[0].sc >= 3;
+    var target = nowGood ? I0 : (bestFuture ? bestFuture.I : bestCur.I);
+    var runs = daMonthRuns(p, target.year, ['관성']);
+    if (!runs.length) runs = daMonthRuns(p, target.year, ['식상']);
+    var monthTxt = runs.length ? runs[0].text : '';
+    var headline;
+    if (nowGood) headline = '지금 움직여도 좋습니다' + (monthTxt ? ' — ' + monthTxt + '이 옮기기 좋은 때입니다.' : '.');
+    else if (bestFuture) headline = '지금은 옮기기보다 버티며 준비할 때입니다. 옮긴다면 ' + (monthTxt ? monthTxt.replace(/ 무렵.*/, ' 무렵') : bestFuture.I.year + '년') + '이 적기입니다.';
+    else headline = '지금은 옮기기보다 버티며 준비할 때입니다.';
+    var paras = [];
+    paras.push('원국은 관성 ' + c['관성'] + '개(' + placesShort(sipPlaces(p, '관성')) + ') · 식상 ' + c['식상'] + '개 · 인성 ' + c['인성'] + '개이고 ' + strengthPhrase(p) + '입니다. ' +
+      (c['관성'] === 0 ? '관성이 없어 조직에 묶이기보다 전문직·독립 쪽이 어울립니다.' : (c['관성'] >= 2 ? '관성이 받쳐 주어 조직·직책 쪽에 자리가 있습니다.' : '관성이 1개로 자리 욕심은 크지 않지만 맡은 자리는 깊게 갑니다.')));
+    var dline = '';
+    if (p.curDaeun){
+      var d = p.curDaeun, s1 = sipseong(p.dayStem, d.gz.charAt(0)), s2 = sipseong(p.dayStem, mainHidden(d.gz.charAt(1)));
+      var fv = favKoWord(p.evalFav(STEM_ELEM[d.gz.charAt(0)], BRANCH_ELEM[d.gz.charAt(1)]));
+      var rel = gzRelations(p, d.gz);
+      dline = '현재 ' + d.gz + ' 대운(' + sipFull(s1) + '·' + sipFull(s2) + ', ' + fv + ')은 ' + (rel.monthHit ? '월주(직장 자리)와 충이 걸려 변동성이 큽니다.' : (rel.haps.length ? '원국과 합을 이루어 자리가 묶이기 좋습니다.' : '크게 부딪히지 않고 지나갑니다.'));
+    }
+    paras.push(dline + ' ' + daYearJudge(p, I0) + ' ' + daContrastYearLine(p, I0));
+    var para3;
+    if (nowGood) para3 = '다만 ' + I0.year + '년 ' + I0.gz + '의 ' + (monthTxt ? monthTxt : '좋은 달') + '에 조건·권한·보수를 문서로 확인하고 움직이세요.';
+    else if (bestFuture){
+      var whyY = bestFuture.I;
+      para3 = bestFuture.I.year + '년 ' + whyY.gz + '(' + sipFull(whyY.stemSip) + '·' + sipFull(whyY.branchSip) + ')' + daJosa(whyY.gz, '이', '가') + ' ' + daFavPhrase(p, whyY) + ' 해이고, ' + (monthTxt || '그해 상반기') + '이 옮기기 좋은 때입니다. 그 전까지는 실적·자격·평판을 쌓아 두세요.';
+    } else para3 = '옮길 때는 조건·권한·보수를 서면으로 확정하고, 감정적인 즉흥 퇴사는 피하세요.';
+    paras.push(para3);
+    return {headline: headline, paras: paras, do: GLANCE_DO.career, dont: GLANCE_DONT.career};
+  }
+  function daCareerStartup(p, txt){
+    var c = p.sipCount, I0 = p.years[0];
+    var targets = ['재성', '관성'];
+    var scored = p.years.map(function(I){ return {I: I, sc: daYearScore(p, I, targets)}; });
+    var best = scored[0];
+    for (var i = 1; i < scored.length; i++){ if (scored[i].sc > best.sc) best = scored[i]; }
+    var bestFuture = null;
+    for (var j = 0; j < scored.length; j++){ if (scored[j].I.year > p.Y && (!bestFuture || scored[j].sc > bestFuture.sc)) bestFuture = scored[j]; }
+    var curOk = p.strength !== '중화' ? (I0.stemFav === true && I0.branchFav === true && !I0.clashes.length) : (scored[0].sc >= 2 && !I0.clashes.length);
+    var headline;
+    if (curOk) headline = '준비가 됐다면 지금부터 작게 시작해도 좋습니다. 단, 고정비를 낮추고 한 걸음씩 키우세요.';
+    else if (bestFuture) headline = '지금 바로 창업하기보다 준비가 더 필요합니다. 자금·단가·계약이 정리되는 ' + bestFuture.I.year + '년 ' + bestFuture.I.gz + '이 현실적인 출발점입니다.';
+    else headline = '지금 바로 큰 판을 벌이기보다 준비가 더 필요합니다.';
+    var paras = [];
+    paras.push('원국은 재성 ' + c['재성'] + '개(' + sipPair(p, '재성') + ') · 관성 ' + c['관성'] + '개 · 식상 ' + c['식상'] + '개 · 비겁 ' + c['비겁'] + '개이고 ' + strengthPhrase(p) + '입니다. ' +
+      (p.strength === '신약' ? '신약해 혼자 큰 판보다 실력 하나로 인정받는 작은 시작이 맞습니다.' : (p.strength === '신강' ? '신강해 자기 판을 밀고 나가는 힘이 있으나 과욕은 경계하세요.' : '중화라 작게 시작해 키우는 쪽이 무난합니다.')) +
+      (c['비겁'] >= 2 ? ' 비겁이 ' + c['비겁'] + '개라 동업·보증은 지분과 역할을 문서로 확정하세요.' : ''));
+    paras.push(daYearJudge(p, I0) + ' ' + daContrastYearLine(p, I0));
+    var fo = daFirstOpen(p, targets, p.Y + 1);
+    if (fo.first) paras.push('자금(재성)과 자리(관성)가 함께 들어오는 문은 ' + fo.first.text + '에 가장 먼저 열립니다. 그 전에는 상품·단가·고객을 검증하고, 계약은 권한·해지 조건까지 서면으로 확정하세요.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.career, dont: GLANCE_DONT.career};
+  }
+  function daLoveBase(p){
+    var sg = daSpouseGroup(p), c = p.sipCount;
+    var daySip = p.dayPillar.branchSip, dgrp = GROUP_OF_SIP[daySip];
+    return {sg: sg, sl: daSpouseLabel(p), count: c[sg], daySip: daySip, dgrp: dgrp};
+  }
+  function daLoveGeneral(p, txt){
+    var L = daLoveBase(p), dy = daDayRelationYears(p);
+    var fo = daFirstOpen(p, [L.sg]);
+    var headline;
+    if (dy.hap.length && dy.chong.length){
+      headline = dy.hap[0].year + '년 ' + dy.hap[0].gz + '에 인연이 합(合)으로 묶이고, ' + (dy.chong[0].year === dy.hap[0].year ? '같은 해 충(沖)도 겹쳐 감정 기복이 크니 결론은 한 박자 미루세요.' : dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 충(沖)에는 감정이 오를 때 결론을 미루세요.');
+    } else if (dy.hap.length){
+      headline = '인연의 문은 ' + dy.hap[0].year + '년 ' + dy.hap[0].gz + '에 일지와 합(合)을 이루며 열립니다.';
+    } else if (dy.chong.length){
+      headline = dy.chong[0].year + '년 ' + dy.chong[0].gz + '에 일지가 충(沖)을 받으니, 그 무렵에는 감정이 오를 때 결론을 미루고 평온할 때 대화를 여세요.';
+    } else {
+      headline = '올해 ' + p.Y + ' ' + p.years[0].gz + '는 일지와 직접 충·합 없이 ' + yearFavWord(p, p.years[0]) + ' 흐름이라, 서로의 생활 리듬을 맞추며 천천히 마음을 여는 편이 좋습니다.';
+    }
+    var paras = [];
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+      (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 늦거나 스스로 다가가는 쪽이 유리합니다.' : (L.count >= 3 ? '많아 선택지가 많지만 기준이 흐리면 관계가 얽히기 쉽습니다.' : '무난하게 자리합니다.')));
+    if (p.curDaeun){
+      var d = p.curDaeun, r1 = gzRelations(p, d.gz);
+      var s1 = sipseong(p.dayStem, d.gz.charAt(0)), s2 = sipseong(p.dayStem, mainHidden(d.gz.charAt(1)));
+      paras.push('현재 ' + d.gz + ' 대운(' + sipFull(s1) + '·' + sipFull(s2) + ')은 ' + (r1.dayHit ? '일주를 충(沖)해 배우자 자리가 흔들리기 쉬우니 큰 결정은 하루 두고 다루세요.' : (r1.haps.length ? '원국과 합(合)을 이루어 인연이 묶이기 좋은 시기입니다.' : '원국과 직접 충·합 없이 지나갑니다.')));
+    }
+    if (fo.first) paras.push('가장 먼저 인연의 문이 열리는 때는 ' + fo.first.text + '입니다. ' + (p.p2 ? '두 사람의 일간·오행·지지 관계는 아래 대조 카드에서 함께 봅니다.' : '상대 사주를 함께 넣으면 두 사람 궁합까지 대조해 드립니다.'));
+    return {headline: headline, paras: paras, do: GLANCE_DO.love, dont: GLANCE_DONT.love};
+  }
+  function daLoveMarriage(p, txt){
+    var L = daLoveBase(p), dy = daDayRelationYears(p);
+    var year = dy.hap.length ? dy.hap[0].year : (dy.chong.length ? null : daBestYear(p, [L.sg]).year);
+    var runs = year ? daMonthRuns(p, year, [L.sg]) : [];
+    var headline;
+    if (year) headline = '결혼·약속은 ' + (runs.length ? runs[0].text : year + '년') + '에 자리를 잡는 편이 좋습니다.' + (dy.chong.length ? ' 단, ' + dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 충(沖)의 해에는 감정이 오를 때 결론을 미루세요.' : '');
+    else headline = '결혼 날을 서두르기보다 ' + dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 충(沖)이 지나간 뒤로 잡는 편이 편안합니다.';
+    var paras = [];
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+      (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 늦거나 스스로 다가가는 쪽이 유리합니다.' : (L.count >= 3 ? '많아 기준이 분명해야 관계가 깔끔합니다.' : '무난하게 자리합니다.')));
+    if (p.p2){
+      var N2 = pairOtherName(p);
+      paras.push('두 사람은 ' + dayMasterHarmony(p, p.p2, N2, true) + ' ' + branchRelationText(p, p.p2, N2, true));
+    } else {
+      paras.push('올해 ' + p.years[0].year + ' ' + p.years[0].gz + '는 ' + daYearShort(p, p.years[0]) + '입니다. 상대 사주를 함께 넣으면 두 사람 궁합까지 대조해 드립니다.');
+    }
+    return {headline: headline, paras: paras, do: GLANCE_DO.love, dont: GLANCE_DONT.love};
+  }
+  function daLoveReunion(p, txt){
+    var L = daLoveBase(p), dy = daDayRelationYears(p);
+    var fo = daFirstOpen(p, [L.sg]);
+    var headline;
+    if (dy.hap.length){
+      var hr = daMonthRuns(p, dy.hap[0].year, [L.sg]);
+      headline = '다시 이어질 가능성은 있습니다. 이르면 ' + (hr.length ? hr[0].text : dy.hap[0].year + '년 ' + dy.hap[0].gz) + '에 연락·재회의 문이 열립니다.';
+    } else if (dy.chong.length && fo.first && fo.first.outYear < dy.chong[0].year){
+      headline = '끊긴 자리가 바로 이어지기는 어렵고, ' + daRunShort(fo.first) + '부터 다시 열립니다. ' + dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 일지 충(沖)의 해에는 감정이 오를 때 결론을 미루세요.';
+    } else if (dy.chong.length){
+      headline = dy.chong[0].year + '년 ' + dy.chong[0].gz + '에는 일지가 충(沖)을 받아 감정이 오르기 쉬우니 그해에는 결론을 미루고, ' + (dy.chong[0].year + 1) + '년부터 차분히 다시 여는 편이 좋습니다.';
+    } else if (fo.first){
+      headline = '다시 이어질 가능성은 열려 있습니다. 가장 이른 문은 ' + fo.first.text + '입니다.';
+    } else {
+      headline = '올해는 서두르기보다 서로의 생활 리듬을 맞추며 마음을 여는 편이 좋습니다.';
+    }
+    var paras = [];
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+      (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 애매하게 끊겼다 이어지기 쉬운 자리입니다.' : (L.count >= 3 ? '많아 연락이 오가도 기준이 흐리면 같은 일이 반복되기 쉽습니다.' : '자리하고 있어 한 번의 계기로 다시 이어질 여지는 있습니다.')));
+    if (p.curDaeun){
+      var r1 = gzRelations(p, p.curDaeun.gz);
+      paras.push('현재 ' + p.curDaeun.gz + ' 대운은 ' + (r1.dayHit ? '일주를 충(沖)해 관계 자리가 흔들리기 쉬운 시기입니다.' : (r1.haps.length ? '원국과 합(合)을 이루어 끊긴 인연이 다시 묶이기 좋은 시기입니다.' : '일주와 직접 충·합 없이 지나갑니다.')) + ' ' + (dy.chong.length ? '충의 해에는 감정이 오를 때 결론을 미루고, 합의 해에는 먼저 가볍게 안부를 건네세요.' : '합의 달에 가볍게 안부를 건네는 편이 좋습니다.'));
+    }
+    if (p.p2){
+      var N2 = pairOtherName(p);
+      paras.push('두 사람은 ' + dayMasterHarmony(p, p.p2, N2, true) + ' ' + branchRelationText(p, p.p2, N2, true));
+    }
+    return {headline: headline, paras: paras, do: GLANCE_DO.love, dont: GLANCE_DONT.love};
+  }
+  function daLoveConflict(p, txt){
+    var L = daLoveBase(p);
+    var dayBr = p.dayBranch, conflict = null;
+    p.pillars.forEach(function(pl){
+      if (pl.label === '일주') return;
+      if (!conflict && CHONG_BRANCH[dayBr] === pl.branch) conflict = pl.label + ' ' + pl.branch + josa(pl.branch, '과', '와') + '의 지지충(沖)';
+    });
+    var paras = [], headline;
+    var hapRuns = daDayHapRuns(p, p.Y).concat(daDayHapRuns(p, p.Y + 1));
+    if (p.p2){
+      var N2 = pairOtherName(p), rel = elemRel(p.dayElem, p.p2.dayElem);
+      var relTxt = rel === 'geuk' ? '부모·배우자 쪽이 이끌려는 마음이 앞선다' : (rel === 'geukIn' ? '상대 주장이 세게 느껴진다' : (rel === 'same' ? '기질이 닮아 같은 고집이 부딪힌다' : '표현 방식이 달라 오해가 생긴다'));
+      headline = '부딪힘의 핵심은 ' + relTxt + '는 데 있습니다' + (hapRuns.length ? ' — 화해의 달은 ' + hapRuns[0].text + '입니다.' : '.');
+      paras.push(dayMasterHarmony(p, p.p2, N2, true) + ' ' + branchRelationText(p, p.p2, N2, true));
+    } else {
+      var coreTxt = conflict ? ('일지 ' + dayBr + daJosa(dayBr, '이', '가') + ' ' + conflict + ' 자리')
+        : (L.count === 0 ? '배우자성이 원국에 뚜렷하지 않아 서로 표현이 어긋나는 자리'
+        : ('일지 ' + dayBr + '(' + sipFull(L.daySip) + ') — ' + (daDayTrait(L.dgrp) || BRANCH_SIP_STD[L.dgrp])));
+      headline = '부딪힘의 핵심은 ' + coreTxt + '입니다.' + (hapRuns.length ? ' 화해의 달은 ' + daRunShort(hapRuns[0]) + '입니다.' : '');
+      paras.push('일지 ' + dayBr + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개로 ' + (L.count === 0 ? '원국에 뚜렷하지 않아 서로 기대를 줄이고 말로 확인하는 쪽이 맞습니다.' : (L.count >= 3 ? '많아 기준을 하나로 좁혀야 갈등이 줄어듭니다.' : '자리하고 있어 대화로 풀어 갈 여지가 충분합니다.')));
+      var dy = daDayRelationYears(p);
+      paras.push(dy.chong.length ? dy.chong[0].year + '년 ' + dy.chong[0].gz + '에는 일지가 충(沖)을 받아 말다툼이 생기기 쉬우니 그해에는 결론을 하루 미루세요.' : '내년까지 일지를 직접 치는 충(沖)은 없어, 감정이 오를 때 하루 두고 이야기하면 풀립니다.');
+    }
+    return {headline: headline, paras: paras, do: GLANCE_DO.love, dont: GLANCE_DONT.love};
+  }
+  function daHealth(p, txt){
+    var c = p.sipCount;
+    var targetEl = p.over.length ? p.over[0] : (p.lack.length ? p.lack[0] : (p.weakOnes.length ? p.weakOnes[0] : null));
+    var organ = targetEl ? HEALTH_INFO[targetEl].organ : '전체 균형';
+    var worst = daWorstYear(p, []);
+    var best = daBestYear(p, []);
+    var headline = '먼저 살필 곳은 ' + organ + '이고, ' + worst.year + '년 ' + worst.gz + '에 긴장이 몸에 쌓이기 쉬우니 그 전에 검진·수면 일정을 잡으세요.';
+    var paras = [];
+    var hs = [];
+    p.lack.forEach(function(e){ hs.push(e + '(' + ELEM_HANJA[e] + ') 부족 — ' + HEALTH_INFO[e].organ); });
+    p.weakOnes.forEach(function(e){ hs.push(e + '(' + ELEM_HANJA[e] + ') 1개 약함 — ' + HEALTH_INFO[e].organ); });
+    p.over.forEach(function(e){ hs.push(e + '(' + ELEM_HANJA[e] + ') ' + p.ohaeng[e] + '개 과다 — ' + HEALTH_INFO[e].over); });
+    paras.push('오행은 ' + ohaengCountsLine(p) + '으로 ' + (hs.length ? hs.join(' · ') + '. ' : '고르게 분포해 편중 부담이 적습니다. ') + daJehuShort(p.monthSeason) +
+      (p.strength !== '중화' ? ' 용신 ' + p.yongsin + '(' + ELEM_HANJA[p.yongsin] + ') 기운을 채우는 쪽이 회복에 좋습니다.' : ''));
+    if (p.curDaeun){
+      var be = BRANCH_ELEM[p.curDaeun.gz.charAt(1)], rel = gzRelations(p, p.curDaeun.gz);
+      var cd = '현재 ' + p.curDaeun.gz + ' 대운 지지 ' + p.curDaeun.gz.charAt(1) + '(' + be + ')은 ';
+      if (p.over.indexOf(be) >= 0) cd += '이미 과다한 ' + be + ' 기운을 더해 ' + HEALTH_INFO[be].over + ' 쪽 부담이 커집니다.';
+      else if (p.lack.indexOf(be) >= 0 || p.weakOnes.indexOf(be) >= 0) cd += '부족한 ' + be + ' 기운을 채워 ' + HEALTH_INFO[be].organ + ' 회복에 유리합니다.';
+      else cd += '원국 오행의 균형을 조율합니다.';
+      if (rel.clashes.length) cd += ' ' + rel.clashes.join('·') + '이 걸려 컨디션 저하·일정 변동에 주의하세요.';
+      paras.push(cd);
+    }
+    paras.push('가장 조심할 해는 ' + worst.year + '년 ' + worst.gz + '(' + daYearShort(p, worst) + '), 회복에 쓰기 좋은 해는 ' + best.year + '년 ' + best.gz + '입니다.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.health, dont: GLANCE_DONT.health};
+  }
+  function daChild(p, intent, txt){
+    var c = p.sipCount, p2 = p.p2;
+    var cg = p.gender === '남' ? '관성' : '식상';
+    var cgLabel = p.gender === '남' ? '자녀성 관성' : '자녀성 식상';
+    var hourPil = null;
+    p.pillars.forEach(function(pl){ if (pl.label === '시주') hourPil = pl; });
+    var relTxt = '';
+    if (p2){
+      var rel = elemRel(p.dayElem, p2.dayElem);
+      relTxt = rel === 'saeng' ? '부모 일간 ' + dayMasterLine(p) + '이 아이 일간 ' + dayMasterLine(p2) + '을 생(生)해 부모가 챙겨 주는 흐름입니다.'
+        : rel === 'saengIn' ? '아이 일간 ' + dayMasterLine(p2) + '이 부모를 생(生)해 아이가 부모에게 기운을 보태는 흐름입니다.'
+        : rel === 'same' ? '부모와 아이 일간이 같은 ' + p.dayElem + ' 기운이라 기질이 닮아 마음이 통하기 쉽습니다.'
+        : rel === 'geuk' ? '부모 일간이 아이 일간을 극(剋)해 부모가 이끌려는 마음이 앞서기 쉽습니다.'
+        : '아이 일간이 부모 일간을 극(剋)해 아이의 주장이 세게 느껴질 수 있습니다.';
+    }
+    if (intent === 'child_conflict'){
+      var paras = [], headline;
+      if (p2){
+        var N2 = pairOtherName(p);
+        var rels = branchPairList(p, p2);
+        var chong = rels.filter(function(r){ return r.kind === '충'; }), hap = rels.filter(function(r){ return r.kind === '합'; });
+        headline = '부딪힘의 핵심은 ' + (elemRel(p.dayElem, p2.dayElem) === 'geuk' ? '부모가 이끌려는 마음과 아이의 고집이 맞서는 데' : (elemRel(p.dayElem, p2.dayElem) === 'same' ? '닮은 고집끼리 부딪히는 데' : '표현 방식과 속도가 다른 데')) + ' 있습니다' + (chong.length ? ' — 일지 ' + (chong.some(function(r){ return r.mine.label === '일주' && r.other.label === '일주'; }) ? '충(沖)' : '충') + '이 있어 생활 리듬에서 부딪히기 쉽습니다.' : ' — 대화의 문은 열려 있습니다.');
+        paras.push(relTxt + ' 아이는 ' + childTemperament(p2) + '이고, 부모는 ' + strengthPhrase(p) + '입니다.');
+        paras.push(branchRelationText(p, p2, N2, true));
+      } else {
+        var conflict = null;
+        if (hourPil){
+          if (CHONG_BRANCH[p.dayBranch] === hourPil.branch) conflict = '일지 ' + p.dayBranch + josa(p.dayBranch, '과', '와') + ' 시주 ' + hourPil.branch + '의 지지충(沖)';
+          else if (HYEONG[p.dayBranch] === hourPil.branch || HYEONG[hourPil.branch] === p.dayBranch) conflict = '일지 ' + p.dayBranch + josa(p.dayBranch, '과', '와') + ' 시주 ' + hourPil.branch + '의 지지형(刑)';
+        }
+        headline = '부딪힘의 핵심은 ' + (conflict ? conflict + '이라 서로의 속도와 방식이 정면으로 부딪히는 자리' : cgLabel + ' ' + c[cg] + '개와 시주 ' + (hourPil ? hourPil.stem + hourPil.branch + ' ' + sipFull(hourPil.branchSip) : '없음') + '의 자리') + '입니다.';
+        paras.push(cgLabel + '이 ' + c[cg] + '개이고 시주는 ' + (hourPil ? hourPil.stem + hourPil.branch + '(' + sipFull(hourPil.stemSip) + '·' + sipFull(hourPil.branchSip) + ')' : '없어(3기둥)') + '입니다. ' + (c[cg] === 0 ? '자녀 자리가 비어 있어 말로 캐묻기보다 함께 하는 일과 규칙으로 소통하는 쪽이 맞습니다.' : '아이의 재능과 표현을 알아보는 눈이 좋으나 기대가 앞서면 부딪히기 쉽습니다.'));
+        paras.push('아이 사주를 함께 넣으면 두 사람의 일간·지지 관계까지 대조해 더 정확히 짚어 드립니다. 지금은 잔소리를 줄이고 아이 말을 끝까지 듣는 편이 좋습니다.');
+      }
+      return {headline: headline, paras: paras, do: '자녀 소통·진로 — ' + GLANCE_DO.child, dont: GLANCE_DONT.child};
+    }
+    if (intent === 'child_exam'){
+      var fo = daFirstOpen(p, ['인성', '관성'], p.Y + 1);
+      if (!fo.first) fo = daFirstOpen(p, ['인성', '관성']);
+      var headline = fo.first ? '아이 입시·시험 운은 ' + daRunShort(fo.first) + '이 가장 결실이 좋습니다.' : '아이 입시·시험 운은 차분히 실력을 쌓는 쪽이 유리합니다.';
+      var paras2 = [];
+      paras2.push('부모 원국은 인성 ' + c['인성'] + '개 · 관성 ' + c['관성'] + '개 · 식상 ' + c['식상'] + '개이고 ' + cgLabel + '은 ' + c[cg] + '개입니다. ' + (c['인성'] >= 2 ? '인성이 받쳐 주어 공부·자격 정보를 돕기 좋습니다.' : (c['인성'] === 0 ? '인성이 없어 부모가 먼저 공부를 챙기기보다 아이 페이스를 지켜봐 주는 쪽이 맞습니다.' : '인성이 1개로 결정적인 순간의 집중력을 챙겨 주면 좋습니다.')));
+      paras2.push(daYearJudge(p, p.years[1]) + (p2 ? ' 아이는 ' + childTemperament(p2) + '입니다.' : ' 시험 준비는 새 과목보다 해 오던 범위를 반복하는 것이 단단합니다.'));
+      return {headline: headline, paras: paras2, do: '아이 속도에 맞춰 해 오던 범위를 반복하고, 시험 전 컨디션과 수면을 먼저 챙기세요.', dont: '남과 비교하거나 잔소리로 아이의 속도를 재촉하지 마세요.'};
+    }
+    var bestY = daBestYear(p, ['식상', '관성', '인성']);
+    var bRuns = daMonthRuns(p, bestY.year, ['식상', '관성', '인성']);
+    if (!bRuns.length || bRuns[0].outYear <= p.Y){
+      var bFo = daFirstOpen(p, ['식상', '관성', '인성'], p.Y + 1);
+      if (bFo.first){ bestY = daYearInfo(p, bFo.year); bRuns = bFo.runs; }
+    }
+    var head;
+    if (p2){
+      head = '아이 적성은 ' + childTemperament(p2) + ' 쪽이고, 진로 이야기는 ' + (bRuns.length ? daRunShort(bRuns[0]) : bestY.year + '년') + '에 꺼내는 것이 좋습니다.';
+    } else {
+      var sjTxt = hourPil ? sipFull(hourPil.branchSip) : '';
+      head = cgLabel + '이 ' + c[cg] + '개이고 시주 ' + (hourPil ? hourPil.branch + ' ' + sjTxt : '없음') + (hourPil ? josa(sjTxt, '이라', '라') : '이라') + ' ' +
+        (c[cg] === 0 ? '아이 스스로 방향을 찾을 때까지 지켜봐 주는 쪽이 맞습니다.' : '아이의 재능과 표현을 알아보는 눈이 좋습니다.');
+      head += ' 진로 이야기는 ' + (bRuns.length ? daRunShort(bRuns[0]) : bestY.year + '년') + '에 꺼내는 것이 좋습니다.';
+    }
+    var paras3 = [];
+    if (p2) paras3.push(relTxt + ' 아이는 ' + childTemperament(p2) + '이고, 부모는 ' + strengthPhrase(p) + '입니다.');
+    paras3.push('부모 원국은 식상 ' + c['식상'] + '개 · 관성 ' + c['관성'] + '개 · 인성 ' + c['인성'] + '개이고 ' + cgLabel + '은 ' + c[cg] + '개입니다. ' +
+      (c['관성'] >= 2 ? '관성이 뚜렷해 기준이 분명하나 조이기 쉽습니다.' : (c['관성'] === 0 ? '관성이 없어 스스로 해 보게 두는 쪽이 어울립니다.' : '기준과 자유의 균형이 맞습니다.')));
+    paras3.push(daYearJudge(p, bestY) + (bRuns.length ? ' ' + daRunShort(bRuns[0]) + '에 진로·적성 이야기를 꺼내면 대화가 잘 통합니다.' : '') + (p2 ? '' : ' 아이 사주를 함께 넣으면 적성과 진로 시기까지 더 정확히 짚어 드립니다.'));
+    return {headline: head, paras: paras3, do: '자녀 소통·진로 — ' + GLANCE_DO.child, dont: GLANCE_DONT.child};
+  }
+  function daExam(p, txt){
+    var c = p.sipCount, fo = daFirstOpen(p, ['인성', '관성']);
+    var headline = fo.first ? '시험·자격은 ' + daRunShort(fo.first) + '이 가장 결실이 좋습니다.' : '시험·자격은 꾸준히 해 오던 범위를 반복하는 것이 결실이 좋습니다.';
+    var paras = [];
+    paras.push('원국은 인성 ' + c['인성'] + '개(학습·자격) · 관성 ' + c['관성'] + '개(합격·자리)이고 ' + strengthPhrase(p) + '입니다. ' +
+      (c['인성'] >= 2 ? '인성이 받쳐 주어 공부·자격에 유리한 구조입니다.' : (c['인성'] === 0 ? '인성이 원국에 없어 새 과목보다 해 오던 범위를 반복하는 것이 단단합니다.' : '인성이 1개로 끝까지 마무리하는 힘을 챙기면 좋습니다.')));
+    paras.push(daYearJudge(p, p.years[0]) + ' ' + daContrastYearLine(p, p.years[0]));
+    return {headline: headline, paras: paras, do: '해 오던 범위를 반복하고 시험 전 수면·컨디션을 먼저 챙기세요.', dont: '새 과목을 늘리거나 밤샘으로 컨디션을 깎지 마세요.'};
+  }
+  function daYearPlan(p, txt){
+    var I0 = p.years[0], I1 = p.years[1];
+    var best = daBestYear(p, ['식상', '재성']);
+    var worst = daWorstYear(p, []);
+    var yrHint = daYearFromText(p, txt);
+    var yr = yrHint ? yrHint.year : (p.Y + 1);
+    if (yr < p.Y || yr > p.Y + 3) yr = p.Y + 1;
+    var I = daYearInfo(p, yr);
+    var moveT = (p.strength === '중화') ? ['식상', '재성'] : ['식상', '재성'];
+    var moveRuns = daMonthRuns(p, yr, moveT);
+    var restRuns = daRestRuns(p, yr, moveT);
+    var headline = '올해는 ' + daYearShort(p, I0) + ', 내년은 ' + daYearShort(p, I1) + '입니다.';
+    var paras = [];
+    paras.push(daYearJudge(p, I0) + ' ' + daContrastYearLine(p, I0));
+    var mTxt = moveRuns.length ? daRunsShort(moveRuns, 3) : '뚜렷한 좋은 달이 없는 해';
+    var rTxt = restRuns.length ? daRunsShort(restRuns, 3) : '크게 부담되는 달이 없는 해';
+    paras.push(yr + '년 ' + I.gz + '(' + sipFull(I.stemSip) + '·' + sipFull(I.branchSip) + ')에 움직일 달은 ' + mTxt + ', 쉬어 갈 달은 ' + rTxt + '입니다.');
+    paras.push('2026~2029 중 가장 좋은 해는 ' + best.year + '년 ' + best.gz + ', 가장 조심할 해는 ' + worst.year + '년 ' + worst.gz + '입니다.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.year, dont: GLANCE_DONT.year};
+  }
+  function daYearMonth(p, txt){
+    var yh = daYearFromText(p, txt) || {year: p.Y + 1, label: '내년(' + (p.Y + 1) + '년)'};
+    var yr = yh.year;
+    if (yr < p.Y || yr > p.Y + 5) yr = p.Y + 1;
+    var I = daYearInfo(p, yr);
+    var moveT = ['식상', '재성'];
+    var moveRuns = daMonthRuns(p, yr, moveT);
+    var restRuns = daRestRuns(p, yr, moveT);
+    var mTxt = moveRuns.length ? daRunsShort(moveRuns, 3) : '뚜렷하게 좋은 달이 없는 해';
+    var rTxt = restRuns.length ? daRunsShort(restRuns, 3) : '크게 부담되는 달이 없는 해';
+    var mFull = moveRuns.length ? daRunsText(moveRuns, 3) : '뚜렷하게 좋은 달이 없는 해';
+    var rFull = restRuns.length ? daRunsText(restRuns, 3) : '크게 부담되는 달이 없는 해';
+    var headline = yr + '년 ' + I.gz + '에 움직일 달은 ' + mTxt + ', 쉬어 갈 달은 ' + rTxt + '입니다.';
+    var paras = [];
+    paras.push(daYearJudge(p, I) + ' ' + daContrastYearLine(p, I));
+    paras.push('움직일 달 — ' + mFull + '. 큰 결정·계약·이사처럼 밀어붙여야 할 일은 이 달들에 잡으세요.');
+    paras.push('쉬어 갈 달 — ' + rFull + '. 이 달에는 큰 지출·무리한 일정·감정적인 결론을 피하고 컨디션을 먼저 챙기세요.');
+    return {headline: headline, paras: paras, do: GLANCE_DO.year, dont: GLANCE_DONT.year};
+  }
+  function daHouse(p, txt){
+    var mvY = daRelYears(p, '일주', 'chong').concat(daRelYears(p, '월주', 'chong'));
+    var hpY = daRelYears(p, '일주', 'hap').concat(daRelYears(p, '월주', 'hap'));
+    var target = mvY.length ? mvY[0] : (hpY.length ? hpY[0] : null);
+    var headline;
+    if (target){
+      var runs = daMonthRuns(p, target.year, ['재성']);
+      var hr = daDayHapRuns(p, target.year);
+      headline = '이사·집의 변화는 ' + target.year + '년 ' + target.gz + (runs.length ? '(' + runs[0].span + ' 무렵)' : '') + daJosa(target.gz, '은', '는') + ' 움직이기 쉬운 해입니다.' + (mvY.length ? ' 일지·월지가 충(沖)을 받으니 계약·잔금 조건을 두 겹으로 확인하세요.' : ' 합(合)이 들어와 계약·성사에 유리합니다.');
+    } else {
+      headline = '내년까지는 일지·월지가 크게 충(沖)하지 않아 급하게 움직이지 않아도 됩니다.';
+    }
+    var paras = [];
+    paras.push('원국 오행은 ' + ohaengCountsLine(p) + '입니다. ' +
+      (p.over.indexOf('토') >= 0 ? '토(土)가 과다해 자금이 부동산에 묶이기 쉬우니 유동성을 함께 두세요.' : (p.lack.indexOf('토') >= 0 ? '토(土)가 없어 터전을 잡는 자리가 약하니 계약·등기를 꼼꼼히 확인하세요.' : '토(土) 기운이 받쳐 주어 터전을 잡는 데 무리는 없습니다.')));
+    paras.push(daYearJudge(p, p.years[0]) + ' ' + daContrastYearLine(p, p.years[0]));
+    return {headline: headline, paras: paras, do: GLANCE_DO.money, dont: GLANCE_DONT.money};
+  }
+  function daPeople(p, txt){
+    var c = p.sipCount;
+    var worst = daWorstYear(p, ['비겁', '관성']);
+    var conflicty = null;
+    p.years.forEach(function(I){
+      if (!conflicty && (I.stemGrp === '비겁' || I.branchGrp === '비겁') && (I.stemFav === false || I.branchFav === false)) conflicty = I;
+    });
+    var y = conflicty || worst;
+    var headline = '인간관계의 변수는 ' + y.year + '년 ' + y.gz + '(' + sipFull(y.stemSip) + '·' + sipFull(y.branchSip) + ')에 커지니, 그 해에는 말과 약속을 문서로 남기세요.';
+    var paras = [];
+    paras.push('원국은 비겁 ' + c['비겁'] + '개 · 관성 ' + c['관성'] + '개이고 ' + strengthPhrase(p) + '입니다. ' +
+      (c['비겁'] >= 2 ? '비겁이 ' + c['비겁'] + '개라 동료·경쟁과의 역할 다툼과 지출에 주의해야 합니다.' : (c['관성'] >= 2 ? '관성이 ' + c['관성'] + '개로 상사·규율과의 부딪힘이 생기기 쉬우니 경계를 분명히 하세요.' : '사람 사이 큰 마찰은 적은 편입니다.')));
+    paras.push(daContrastYearLine(p, y) + ' ' + daYearJudge(p, p.years[0]));
+    return {headline: headline, paras: paras, do: '역할과 지분, 약속은 말 대신 서면으로 남기고 지출을 함께 적어 두세요.', dont: '동업·보증·지인 거래를 문서 없이 하거나 감정으로 결론을 내리지 마세요.'};
+  }
+  function daGenericTiming(p, txt){
+    var hits = analyzeCustom(txt || '');
+    var topic = (hits[0] && hits[0].topic) || 'year';
+    var targets = topic === 'money' ? ['재성'] : (topic === 'career' ? ['관성'] : (topic === 'love' ? [daSpouseGroup(p)] : (topic === 'child' ? ['식상', '관성', '인성'] : [])));
+    var fo = daFirstOpen(p, targets, daYearFromText(p, txt) ? daYearFromText(p, txt).year : p.Y);
+    var headline = fo.first ? '가장 먼저 문이 열리는 시점은 ' + daRunShort(fo.first) + '입니다.' : '가장 좋은 해는 ' + daBestYear(p, targets).year + '년입니다.';
+    var paras = [];
+    paras.push(daContrastYearLine(p, daYearInfo(p, fo.year)));
+    paras.push('2026~2029 기운은 ' + p.years.map(function(Y){ return Y.year + ' ' + yearFavWord(p, Y); }).join(' → ') + ' 순서입니다.');
+    return {headline: headline, paras: paras, do: GLANCE_DO[topic] || GLANCE_DO.year, dont: GLANCE_DONT[topic] || GLANCE_DONT.year};
+  }
+  function daFallback(p, txt){
+    var hits = analyzeCustom(txt || '');
+    var topic = (hits[0] && hits[0].topic) || 'year';
+    if (topic === 'money') return daMoneyWhy(p, txt);
+    if (topic === 'career') return daCareerChange(p, txt);
+    if (topic === 'love') return daLoveGeneral(p, txt);
+    if (topic === 'health') return daHealth(p, txt);
+    if (topic === 'child') return daChild(p, 'child_career', txt);
+    return daYearPlan(p, txt);
+  }
+  function daYearVerdict(p, I, da){
+    var topic = da && da.topic ? da.topic : 'year';
+    var fav = p.strength === '중화' ? null : ((I.stemFav === true && I.branchFav === true) ? '유리' : ((I.stemFav === false && I.branchFav === false) ? '불리' : '반반'));
+    var isClash = (I.clashes || []).some(function(c){ var cp = (typeof c === 'string') ? c : c.pillar; return cp === '일주' || cp === '월주'; });
+    var isHap = (I.haps || []).some(function(h){ var hp = (typeof h === 'string') ? h : h.pillar; return hp === '일주' || hp === '월주'; });
+    if (topic === 'money'){
+      if (fav === '유리') return '이 해에 돈이 들어오는 문이 열리니 소득·계약의 틀을 서면으로 잡으세요.';
+      if (fav === '불리') return '돈이 새기 쉬운 해라 지출 구멍을 막고 현금을 두껍게 두세요.';
+      if (I.stemGrp === '재성' || I.branchGrp === '재성') return '재성이 들어오는 해라 들어오는 돈의 조건을 확인하고 지출을 점검하세요.';
+      if (I.stemGrp === '비겁' || I.branchGrp === '비겁') return '비겁이 들어오는 해라 동업·보증·경쟁 지출을 막으세요.';
+      if (I.stemGrp === '식상' || I.branchGrp === '식상') return '식상이 들어오는 해라 부업·판로는 열리나 지출도 함께 늘기 쉽습니다.';
+      if (I.stemGrp === '관성' || I.branchGrp === '관성') return '관성이 들어오는 해라 세금·대출·계약 조건을 정리하면 재물이 안정됩니다.';
+      return '인성이 들어오는 해라 보수적으로 운영하며 공부·자격으로 실력을 쌓으세요.';
+    }
+    if (topic === 'career'){
+      if (fav === '유리') return '자리·이동의 문이 열리는 해라 조건·권한을 서면으로 확인하고 움직이세요.';
+      if (fav === '불리') return '버티며 준비하는 해라 즉흥 이직·퇴사는 피하고 실적을 쌓으세요.';
+      if (isClash) return '월주·일주가 충을 받아 변동이 크니 결정은 한 박자 미루세요.';
+      if (I.stemGrp === '관성' || I.branchGrp === '관성') return '관성이 들어오는 해라 직책·계약의 자리가 움직입니다.';
+      if (I.stemGrp === '식상' || I.branchGrp === '식상') return '식상이 들어오는 해라 재능·제안이 빛나니 말을 다듬어 움직이세요.';
+      if (I.stemGrp === '인성' || I.branchGrp === '인성') return '인성이 들어오는 해라 자격·학습·준비에 쓰기 좋습니다.';
+      return '비겁이 들어오는 해라 역할·지분 다툼을 경계하세요.';
+    }
+    if (topic === 'love'){
+      var sg = daSpouseGroup(p);
+      if (isClash) return '일주가 충을 받아 감정이 오르기 쉬우니 결론을 하루 미루세요.';
+      if (isHap) return '일지에 합이 들어와 인연이 묶이거나 관계가 깊어지기 좋습니다.';
+      if (I.stemGrp === sg || I.branchGrp === sg) return '배우자성이 들어오는 해라 인연·관계의 조건이 움직입니다.';
+      if (fav === '불리') return '관계에 부담이 오는 해라 서로의 속도를 맞추세요.';
+      return '관계를 확인하며 한 걸음씩 가기 좋은 해입니다.';
+    }
+    if (topic === 'health'){
+      if (fav === '유리') return '회복 기운이 들어오니 검진·치료·휴식을 계획하기 좋습니다.';
+      if (fav === '불리') return '긴장이 몸에 쌓이기 쉬우니 검진·수면 일정을 먼저 잡으세요.';
+      if (isClash) return '일주·월주가 충을 받아 컨디션 저하·일정 변동에 주의하세요.';
+      return '컨디션을 살피며 무리한 일정을 줄이세요.';
+    }
+    if (topic === 'child'){
+      if (isClash) return '일주·월주가 충을 받아 아이와 말다툼이 생기기 쉬우니 끝까지 들어 주세요.';
+      if (isHap) return '합이 들어와 아이와 대화가 열리고 진로 이야기를 꺼내기 좋습니다.';
+      if (fav === '부담' || fav === '불리') return '기준을 줄이고 아이 속도를 기다려 주세요.';
+      if (I.stemGrp === '식상' || I.branchGrp === '식상') return '아이의 표현·재능·진로 의사가 드러나는 해입니다.';
+      if (I.stemGrp === '관성' || I.branchGrp === '관성') return '학업·규율의 자리가 무거워지니 기준은 하나로 줄이세요.';
+      if (I.stemGrp === '인성' || I.branchGrp === '인성') return '배움·상담·정보 수집에 좋은 해입니다.';
+      return '대화로 아이 마음을 꺼내기 좋은 해입니다.';
+    }
+    if (fav === '유리') return '용신·희신이 들어와 미뤄 둔 일을 꺼내기 좋은 해입니다.';
+    if (fav === '불리') return '기신·구신이 겹쳐 확장보다 기본을 지키는 해입니다.';
+    if (isClash) return '충이 걸려 변화가 큰 해라 큰 결정은 한 박자 확인하세요.';
+    if (isHap) return '합이 들어와 계약·성사에 유리한 해입니다.';
+    return '한 걸음씩 확인하며 가기 좋은 해입니다.';
+  }
+  function buildDirectAnswer(p, qKey, customQ){
+    var key = qKey || (p.q && p.q.key) || 'money';
+    var txt = (customQ != null && String(customQ).trim()) ? String(customQ).trim() : ((p.q && p.q.key === 'custom') ? (p.q.text || p.q.label || '') : '');
+    var intent = daIntent(p, key, txt);
+    var topic = daTopicForIntent(p, key, intent, txt);
+    var res;
+    switch (intent){
+      case 'money_why': res = daMoneyWhy(p, txt); break;
+      case 'money_timing': res = daMoneyTiming(p, txt); break;
+      case 'money_invest': res = daMoneyInvest(p, txt); break;
+      case 'career_change': res = daCareerChange(p, txt); break;
+      case 'career_startup': res = daCareerStartup(p, txt); break;
+      case 'love_general': res = daLoveGeneral(p, txt); break;
+      case 'love_marriage': res = daLoveMarriage(p, txt); break;
+      case 'love_reunion': res = daLoveReunion(p, txt); break;
+      case 'love_conflict': res = daLoveConflict(p, txt); break;
+      case 'health': res = daHealth(p, txt); break;
+      case 'child_career': res = daChild(p, 'child_career', txt); break;
+      case 'child_conflict': res = daChild(p, 'child_conflict', txt); break;
+      case 'child_exam': res = daChild(p, 'child_exam', txt); break;
+      case 'exam': res = daExam(p, txt); break;
+      case 'year_plan': res = daYearPlan(p, txt); break;
+      case 'year_month': res = daYearMonth(p, txt); break;
+      case 'house': res = daHouse(p, txt); break;
+      case 'people': res = daPeople(p, txt); break;
+      case 'timing': res = daGenericTiming(p, txt); break;
+      default: res = daFallback(p, txt);
+    }
+    res.intent = intent;
+    res.topic = topic;
+    res.question = glanceQuestionText(p);
+    if (!res.do) res.do = (GLANCE_DO[topic] || GLANCE_DO.year);
+    if (!res.dont) res.dont = (GLANCE_DONT[topic] || GLANCE_DONT.year);
+    return res;
+  }
+  function directYearRows(p, da){
+    da = da || buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    return p.years.map(function(I){
+      var act = topicYearAct(p, I, da.topic);
+      var v = daYearVerdict(p, I, da);
+      return {
+        year: I.year, gz: I.gz,
+        sipLine: yearSipLine(p, I),
+        cause: yearRelLine(p, I),
+        action: (act ? act + ' ' : '') + v
+      };
+    });
+  }
+  function answerCardHTML(p, exp){
+    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var qtxt = glanceQuestionText(p);
+    var html = '<section class="card answer-card" aria-label="질문에 대한 직접 답변">';
+    html += '<h2 class="sec-title">🎯 「' + esc(qtxt) + '」에 대한 답변</h2>';
+    html += '<div class="answer-body">' +
+      '<p class="answer-headline">' + esc(da.headline) + '</p>' +
+      da.paras.map(function(t){ return '<p class="answer-para">' + esc(t) + '</p>'; }).join('') +
+      '</div>';
+    html += '<div class="answer-season">' +
+      '<p class="season-caption">30년 계절 위치</p>' +
+      (exp ? seasonBarReportHTML(p) : seasonBarHTML(p)) +
+      '<p class="season-now">' + esc(seasonNowLine(p)) + '</p>' +
+      '</div>';
+    html += '<div class="dd-grid">' +
+      '<p class="dd dd-do"><span class="dd-tag">✅ 지금 할 것</span>' + esc(da.do) + '</p>' +
+      '<p class="dd dd-dont"><span class="dd-tag">⛔ 피할 것</span>' + esc(da.dont) + '</p>' +
+      '</div>';
+    html += '</section>';
+    return html;
+  }
+  function timingCardHTML(p, exp){
+    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var last = p.years[p.years.length - 1];
+    var rows = directYearRows(p, da);
+    var html = '<section class="card timing-card" aria-label="시기별 흐름 ' + p.years[0].year + '~' + last.year + '">';
+    html += '<h2 class="sec-title">📅 시기별 흐름 (' + p.years[0].year + '~' + last.year + ')</h2>';
+    html += '<p class="note">질문이 어떻게 풀리는지 해마다 천간(겉)·지지(안)의 십성과 원국 합·충·형으로 짚었습니다.</p>';
+    html += '<div class="yearrows">' + rows.map(yearRowHTML).join('') + '</div>';
+    html += '</section>';
+    return html;
+  }
+
+  /* ---------- 1) 사주 원국표 (+ 핵심 1줄 요약 — v16: 핵심 1줄만 심플하게) ---------- */
   function pillarCardHTML(p, exp){
     var html = '<section class="card" aria-label="사주 원국표">';
     html += '<div class="card-head">' +
@@ -5092,13 +6000,8 @@
     html += exp ? pillarTableReportHTML(p) : pillarTableHTML(p);
     if (p.hourBranch === null) html += '<p class="note">태어난 시를 몰라 시주 없이 3기둥(일·월·연)으로 풀이합니다.</p>';
     html += '<div class="pillar-summary" aria-label="원국 핵심 요약">' +
-      '<p class="psum"><span class="psum-tag">핵심 1</span>' + esc(summaryNote(p)) + '</p>' +
-      '<p class="psum"><span class="psum-tag">핵심 2</span>' + esc(pillarSummaryLine2(p)) + '</p>' +
+      '<p class="psum"><span class="psum-tag">핵심</span>' + esc(summaryNote(p)) + '</p>' +
       '</div>';
-    if (exp){
-      html += '<h3 class="sub-title">오행 분포</h3>' + ohaengReportHTML(p) +
-        '<p class="note">' + esc(ohaengImbalanceLine(p)) + '</p>';
-    }
     html += '</section>';
     return html;
   }
@@ -5169,22 +6072,12 @@
 
   function paidSectionsHTML(p, exp){
     var html = '';
-    /* 1. 사주 원국표 + 핵심 2줄 요약 */
+    /* 1. 사주 원국표 + 핵심 1줄 */
     html += pillarCardHTML(p, exp);
-    /* 2. ✨ 한눈에 보는 결론 박스 — 30년 계절 위치 · 질문에 대한 두괄식 한 줄 결론 · 할 것/피할 것 */
-    html += glanceBoxHTML(p, exp);
-    /* 3. 🎯 내 질문 집중 심화 분석 — 과거 20년·계절·대운·교운기·오행 균형을 질문의 근거로 통합 */
-    html += topicDeepHTML(p);
-
-    var jobBlocks = job2930Blocks(p);
-    if (jobBlocks.length){
-      html += '<section class="card" aria-label="29~30세 직업 결정 조언">' +
-        '<h2 class="sec-title"><span class="sec-no">✦</span> 29~30세 직업 결정 조언</h2>' +
-        jobBlocks.map(function(b){
-          return '<div class="job2930"><span class="job-who">' + esc(b.who) + '</span><p>' + esc(b.text) + '</p></div>';
-        }).join('') +
-        '</section>';
-    }
+    /* 2. 🎯 1번 카드 — 질문에 대한 직접 답변 (결론·2~3문단 우선, 30년 계절 위치 바는 컴팩트하게) */
+    html += answerCardHTML(p, exp);
+    /* 3. 📅 2번 카드 — 시기별 흐름 (2026~2029), 질문과 직접 연결 */
+    html += timingCardHTML(p, exp);
 
     if (p.p2){
       var pair = pairPaid(p);
@@ -5204,7 +6097,17 @@
         '</section>';
     }
 
-    /* 4. 💌 마음을 다독이는 한마디 (맨 끝 편지 카드) */
+    var jobBlocks = job2930Blocks(p);
+    if (jobBlocks.length){
+      html += '<section class="card" aria-label="29~30세 직업 결정 조언">' +
+        '<h2 class="sec-title"><span class="sec-no">✦</span> 29~30세 직업 결정 조언</h2>' +
+        jobBlocks.map(function(b){
+          return '<div class="job2930"><span class="job-who">' + esc(b.who) + '</span><p>' + esc(b.text) + '</p></div>';
+        }).join('') +
+        '</section>';
+    }
+
+    /* 4. 💌 3번 카드 — 마음을 다독이는 한마디 (짧은 2~3줄 편지) */
     html += letterHTML(p, exp);
 
     html += '<p class="note">이 리포트는 입력하신 생년월일·시간대를 절기 근사치로 계산한 체험용 풀이입니다.</p>';
@@ -5295,6 +6198,12 @@
     '.dd-dont{background:#FDF3EE;}',
     '.dd-tag{display:inline-block;margin:0 6px 0 0;font-size:11.5px;font-weight:800;line-height:1.3;padding:3px 9px;border-radius:9px;background:#237A68;color:#FFFFFF;}',
     '.letter-prose p{font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:15px;line-height:1.86;}',
+    '.answer-card{border-color:#237A68;}',
+    '.answer-body{margin:12px 0 0;padding:14px 14px 12px;border-radius:14px;background:#FDF3EE;border:1px solid #D9EBE6;}',
+    '.answer-headline{margin:0 0 10px;font-family:"Hahmlet",Georgia,"Apple SD Gothic Neo",serif;font-size:18px;font-weight:800;line-height:1.5;color:#1D2A29;}',
+    '.answer-para{margin:0 0 8px;font-size:15px;line-height:1.78;color:#1D2A29;font-weight:500;}',
+    '.answer-para:last-child{margin-bottom:0;}',
+    '.timing-card{border-color:#237A68;}',
     '@media print{.card{break-inside:avoid;}}'
   ].join('\n');
 
@@ -5348,6 +6257,9 @@
   function reportText(p){
     var out = [];
     function line(s){ out.push(s); }
+    var qtxt = glanceQuestionText(p);
+    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var last = p.years[p.years.length - 1];
     line('사주 심화 리포트');
     line(p.name + ' 님 · ' + p.q.emoji + ' ' + p.q.label);
     line(metaLine(p));
@@ -5356,23 +6268,23 @@
     line(p.pillars.map(function(pl){
       return pl.label + ' ' + pl.stem + pl.branch + '(' + (STEM_KOR[pl.stem] || '') + (BRANCH_KOR[pl.branch] || '') + ')';
     }).join(' · '));
-    line('핵심 1 — ' + summaryNote(p));
-    line('핵심 2 — ' + pillarSummaryLine2(p));
-    line('오행 — ' + ohaengCountsLine(p) + ' · ' + ohaengImbalanceLine(p));
+    line('핵심 — ' + summaryNote(p));
     line('');
-    line('■ 2. ✨ 한눈에 보는 결론');
+    line('■ 2. 🎯 「' + qtxt + '」에 대한 답변');
     line('[30년 계절 위치] ' + seasonBarText(p));
     line(seasonNowLine(p));
-    line('[대운표] ' + p.daeun.map(function(d, i){
-      return d.age + '~' + (d.age + 9) + '세 ' + d.gz + (i === p.curIdx ? ' ← 지금' : '');
-    }).join(' · '));
-    line('「' + glanceQuestionText(p) + '」 → ' + glanceAnswer(p));
-    var dd = glanceDoDont(p);
-    line('✅ 지금 할 것 — ' + dd.do);
-    line('⛔ 피할 것 — ' + dd.dont);
+    line('▶ ' + da.headline);
+    da.paras.forEach(function(t){ line(t); line(''); });
+    line('✅ 지금 할 것 — ' + da.do);
+    line('⛔ 피할 것 — ' + da.dont);
     line('');
-    topicDeepText(p).forEach(function(t){ line(t); });
-    line('');
+    line('■ 3. 📅 시기별 흐름 (' + p.years[0].year + '~' + last.year + ')');
+    directYearRows(p, da).forEach(function(r){
+      line('  ' + r.year + ' ' + r.gz + ' — ' + r.sipLine);
+      line('  원인: ' + r.cause);
+      line('  대응: ' + r.action);
+      line('');
+    });
     var jobBlocks = job2930Blocks(p);
     if (jobBlocks.length){
       line('■ ✦ 29~30세 직업 결정 조언');
