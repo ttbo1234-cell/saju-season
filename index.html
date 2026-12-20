@@ -1435,7 +1435,11 @@
     if (p.strength === '중화') return '중화';
     var t = (I.stemFav === true ? 1 : 0) + (I.branchFav === true ? 1 : 0);
     var f = (I.stemFav === false ? 1 : 0) + (I.branchFav === false ? 1 : 0);
-    if (t === 2) return '용신·희신';
+    if (t === 2){
+      var sr0 = elemRole(p, STEM_ELEM[I.stem]), br0 = elemRole(p, BRANCH_ELEM[I.branch]);
+      var bothYH = (sr0 === '용신' || sr0 === '희신') && (br0 === '용신' || br0 === '희신');
+      return bothYH ? '용신·희신' : '힘 보탬';
+    }
     if (t === 1 && f === 0) return '희신 보탬';
     if (f === 2) return '기신·구신';
     if (f === 1 && t === 0) return '기신 부담';
@@ -1447,24 +1451,141 @@
     if (fv === '반반') return '반반(용신·기신 혼재)';
     return '무난한';
   }
-  function yearFavAdvice(p, I){
-    var fw = yearFavWord(p, I);
-    if (fw === '용신·희신') return '용신·희신운이 들어와 준비한 일을 밀어붙이기 좋습니다.';
-    if (fw === '희신 보탬') return '희신이 보태 주는 해라 작은 확장과 정리에 좋습니다.';
-    if (fw === '기신·구신') return '기신·구신이 겹치는 해라 확장·모험보다 현금·건강·관계의 기본을 지키는 데 무게를 둡니다.';
-    if (fw === '기신 부담') return '기신이 부담을 주는 해라 계약·지출·감정의 속도를 반 박자 늦춥니다.';
-    if (fw === '중화') return '중화운이라 치우침 없이 담담하게 흐르는 해입니다.';
-    return '용신과 기신이 섞인 해라 기회는 잡되 조건을 확인한 뒤 움직입니다.';
+  /* ---------- 세운 십성 10개 세분화 · 세운 지지 × 원국 4기둥 합·충·형 ----------
+     천간 십성 = 겉으로 드러나는 일·명분, 지지 십성 = 안으로 받치는 실질·기반.
+     세운 해석을 5그룹(비겁·식상·재성·관성·인성)으로 묶지 않고 10개 십성 각각의 결로 쓰고,
+     세운 지지가 원국의 어느 지지(연지·월지·일지·시지)와 충(沖)·합(合)·형(刑)을 이루는지 직접 적는다. */
+  var PILLAR_SHORT = {'연주':'연지', '월주':'월지', '일주':'일지', '시주':'시지'};
+  var SIP_EXT_DESC = {
+    '비견':'겉으로 내 주관과 명분을 앞세우는 기세가 드러납니다.',
+    '겁재':'겉으로 경쟁과 돌파의 명분이 앞서고 주도권 다툼이 드러납니다.',
+    '식신':'겉으로 꾸준한 생산과 온화한 표현이 드러납니다.',
+    '상관':'겉으로 재주와 말솜씨가 앞서고 기존 틀을 건드리는 기세가 드러납니다.',
+    '편재':'겉으로 큰돈과 활동 자금의 문이 열립니다.',
+    '정재':'겉으로 꾸준한 소득과 관리의 명분이 다져집니다.',
+    '편관':'겉으로 강한 책임과 도전의 명분이 밀려옵니다.',
+    '정관':'겉으로 직책·규율·책임의 명분이 분명해집니다.',
+    '편인':'겉으로 새 배움과 직관의 명분이 드러납니다.',
+    '정인':'겉으로 배움·후원·자격의 명분이 드러납니다.'
+  };
+  var SIP_INT_DESC = {
+    '비견':'안으로 스스로 서는 실질 기반이 단단해집니다.',
+    '겁재':'안으로 지출과 경쟁의 파동이 실질 기반을 흔듭니다.',
+    '식신':'안으로 먹고 버는 실질 기반이 안정됩니다.',
+    '상관':'안으로 표현 욕구와 신경이 끓어올라 실질 기반이 들뜹니다.',
+    '편재':'안으로 유동 자금과 투자의 실질이 움직입니다.',
+    '정재':'안으로 살림과 수입의 실질 기반이 다져집니다.',
+    '편관':'안으로 긴장과 압박이 쌓여 실질 기반을 조입니다.',
+    '정관':'안으로 조직과 자리의 실질 기반이 잡힙니다.',
+    '편인':'안으로 생각이 깊어져 내면의 실질 기반이 넓어집니다.',
+    '정인':'안으로 회복과 안정의 실질 기반이 받쳐 줍니다.'
+  };
+  var CHONG_PAIR_NAME = {'子午':'子午충(沖)','丑未':'丑未충(沖)','寅申':'寅申충(沖)','卯酉':'卯酉충(沖)','辰戌':'辰戌충(沖)','巳亥':'巳亥충(沖)'};
+  var HAP_PAIR_NAME = {'子丑':'子丑합(合)','寅亥':'寅亥합(合)','卯戌':'卯戌합(合)','辰酉':'辰酉합(合)','巳申':'巳申합(合)','午未':'午未합(合)'};
+  function seunBranchPairName(kind, a, b){
+    if (kind === '충') return CHONG_PAIR_NAME[a + b] || CHONG_PAIR_NAME[b + a] || (a + b + '충(沖)');
+    if (kind === '합') return HAP_PAIR_NAME[a + b] || HAP_PAIR_NAME[b + a] || (a + b + '합(合)');
+    if ('寅巳申'.indexOf(a) >= 0 && '寅巳申'.indexOf(b) >= 0) return '寅巳申 삼형(刑)';
+    if ('丑戌未'.indexOf(a) >= 0 && '丑戌未'.indexOf(b) >= 0) return '丑戌未 삼형(刑)';
+    if ((a === '子' && b === '卯') || (a === '卯' && b === '子')) return '子卯형(刑)';
+    return a + b + '형(刑)';
+  }
+  /* 세운 지지가 원국 연지·월지·일지·시지와 맺는 충·합·형을 기둥별로 찾는다 */
+  function seunNatalGroups(p, I){
+    var b = I.branch, order = ['연주','월주','일주','시주'], out = [], seen = {};
+    order.forEach(function(lbl){
+      var pl = null;
+      p.pillars.forEach(function(x){ if (x.label === lbl) pl = x; });
+      if (!pl) return;
+      var kinds = [];
+      if (CHONG_BRANCH[b] === pl.branch) kinds.push('충');
+      if (HAP_BRANCH[b] === pl.branch) kinds.push('합');
+      if (HYEONG[b] === pl.branch || HYEONG[pl.branch] === b) kinds.push('형');
+      if (!kinds.length) return;
+      var key = pl.branch + '|' + kinds.join(',');
+      if (seen[key]){ seen[key].shorts.push(PILLAR_SHORT[lbl]); return; }
+      var g = {natalBranch: pl.branch, kinds: kinds, shorts: [PILLAR_SHORT[lbl]]};
+      seen[key] = g;
+      out.push(g);
+    });
+    return out;
+  }
+  function seunNatalPairs(g, branch){
+    return g.kinds.map(function(k){ return seunBranchPairName(k, branch, g.natalBranch); }).join('·');
+  }
+  function seunNatalShort(p, I){
+    var gs = seunNatalGroups(p, I);
+    if (!gs.length) return '원국 지지와 충·합·형 없음(세운 자체 기운이 온전히 작동)';
+    return gs.map(function(g){
+      return '원국 ' + g.shorts.join('·') + ' ' + g.natalBranch + josa(g.natalBranch, '과', '와') + ' ' + seunNatalPairs(g, I.branch);
+    }).join(', ');
+  }
+  function seunNatalLine(p, I){
+    var gs = seunNatalGroups(p, I);
+    if (!gs.length) return '세운 지지 ' + I.branch + josa(I.branch, '은', '는') + ' 원국 지지와 충·합·형이 없어 세운 자체의 기운이 온전히 작동합니다';
+    return '세운 지지 ' + I.branch + josa(I.branch, '이', '가') + ' 원국 ' + gs.map(function(g){
+      return g.shorts.join('·') + ' ' + g.natalBranch + josa(g.natalBranch, '과', '와') + ' ' + seunNatalPairs(g, I.branch);
+    }).join(', ') + '을 이룹니다';
+  }
+  function seunStemRels(p, I){
+    var out = [];
+    p.pillars.forEach(function(pl){
+      if (CHONG_STEM[I.stem] === pl.stem) out.push('원국 ' + PILLAR_SHORT[pl.label] + ' 천간 ' + pl.stem + ' 천간충(沖)');
+      if (HAP_STEM[I.stem] === pl.stem && pl.label !== '일주') out.push('원국 ' + PILLAR_SHORT[pl.label] + ' 천간 ' + pl.stem + ' 천간합(合)');
+    });
+    return out;
+  }
+  var PILLAR_REL_TIP = {
+    '충': {
+      '연지':'집안·바깥 환경이 움직이니 주변 조건의 변화를 먼저 살피세요.',
+      '월지':'직장·사업 기반이나 사회적 자리가 변동하니 계약과 조직 변화에 대비하세요.',
+      '일지':'생활 터전·배우자 자리가 흔들리니 큰 결정은 한 박자 미루고 컨디션을 함께 챙기세요.',
+      '시지':'자녀·아이디어·말년 자리가 흔들리니 말과 계획을 문서로 정리하세요.'
+    },
+    '합': {
+      '연지':'집안·바깥 인연이 묶이니 오래된 인연을 다시 잇기 좋습니다.',
+      '월지':'직장·사회 자리가 묶여 계약·성사에 유리합니다.',
+      '일지':'생활 터전·배우자 자리가 묶이고 안정되니 관계·거처를 다지기 좋습니다.',
+      '시지':'자녀·아이디어 자리가 묶여 기획·교육이 결실로 이어지기 좋습니다.'
+    },
+    '형': {
+      '연지':'집안·바깥 환경에서 서류·정산 마찰이 생기기 쉬우니 기록으로 남기세요.',
+      '월지':'직장·사업 자리의 문서·계약을 두 겹으로 확인하세요.',
+      '일지':'생활 터전·관계에서 마찰·염증 신호를 놓치지 말고 구두 약속 대신 기록으로 남기세요.',
+      '시지':'자녀·후배와의 약속·문서를 분명히 하고 감정적 말을 줄이세요.'
+    }
+  };
+  function seunNatalAdvice(p, I){
+    var gs = seunNatalGroups(p, I);
+    if (!gs.length) return '원국 지지와 충·합·형이 없어 세운 자체의 기운이 온전히 작동하는 해이니, 그 기운의 장점은 밀고 나가고 부담은 미리 덜어 두세요.';
+    return gs.map(function(g){
+      var pairs = seunNatalPairs(g, I.branch);
+      var tips = g.kinds.map(function(k){ return PILLAR_REL_TIP[k][g.shorts[0]]; }).join(' ');
+      return '원국 ' + g.shorts.join('·') + ' ' + g.natalBranch + josa(g.natalBranch, '과', '와') + ' ' + pairs + '이라 ' + tips;
+    }).join(' ');
+  }
+  /* 천간·지지의 용신·희신·기신 여부를 십성 이름과 함께 조합해 결론을 낸다 */
+  function yearComboAdvice(p, I){
+    var sr = elemRole(p, STEM_ELEM[I.stem]), br = elemRole(p, BRANCH_ELEM[I.branch]);
+    var head = '천간 ' + I.stemSip + '(' + sr + ') · 지지 ' + I.branchSip + '(' + br + ') 조합으로 ';
+    if (p.strength === '중화' || I.stemFav === null || I.branchFav === null) return head + '치우침 없이 담담하게 흐르는 해입니다.';
+    if (I.stemFav === true && I.branchFav === true){
+      var onlyYH = (sr === '용신' || sr === '희신') && (br === '용신' || br === '희신');
+      return head + (onlyYH ? '겉의 명분과 안의 실질이 모두 용신·희신에 닿아' : '겉의 명분과 안의 실질이 모두 힘을 보태는 기운에 닿아') + ' 준비한 일을 밀어붙이기 좋은 해입니다.';
+    }
+    if (I.stemFav === false && I.branchFav === false) return head + '겉의 명분과 안의 실질이 모두 기신·구신에 닿아 확장·모험보다 현금·건강·관계의 기본을 지키는 데 무게를 둡니다.';
+    if (I.stemFav === true && I.branchFav === false) return head + '겉의 명분은 열리나 안의 실질이 부담으로 흔들리니, 좋아 보여도 조건과 현금을 확인한 뒤 움직입니다.';
+    return head + '겉의 명분은 버거워도 안의 실질이 받쳐 주니, 드러나는 일보다 내실을 다지는 쪽이 유리합니다.';
   }
   function yearRelLine(p, I){
-    var rel = gzRelations(p, I.gz);
-    var a = relList(rel);
     var s = '천간 ' + I.stem + ' ' + sipFull(I.stemSip) + '(' + elemRole(p, STEM_ELEM[I.stem]) + ') · 지지 ' + I.branch + ' ' + sipFull(I.branchSip) + '(' + elemRole(p, BRANCH_ELEM[I.branch]) + ')';
-    if (a.length) s += ' / ' + a.join(', ');
-    return s;
+    var extra = seunStemRels(p, I);
+    if (I.bok.length) extra.push('원국 ' + I.bok.map(function(l){ return PILLAR_SHORT[l]; }).join('·') + ' 복음(伏吟)');
+    extra.push(seunNatalLine(p, I));
+    return s + ' / ' + extra.join(' · ');
   }
   function yearSipLine(p, I){
-    return sipFull(I.stemSip) + ' · ' + sipFull(I.branchSip) + ' · ' + yearFavWord(p, I);
+    return '천간 ' + sipFull(I.stemSip) + ' · 지지 ' + sipFull(I.branchSip) + ' · ' + yearFavWord(p, I);
   }
   var GROUP_THEME = {
     '비겁':'주변 사람·경쟁과의 관계가 커지고 내 힘을 쓰게 되는',
@@ -2094,8 +2215,10 @@
     return out;
   }
   function yearSentence(p, I, label){
-    var s = (label ? label + ' ' : '') + I.year + ' ' + I.gz + '년은 위 글자로 ' + sipLabel(I.stemSip) + ', 아래 글자로 ' + sipLabel(I.branchSip) + ' 기운이 들어오는 해로, ' + GROUP_THEME[I.stemGrp] + ' 흐름입니다. ';
+    var s = (label ? label + ' ' : '') + I.year + ' ' + I.gz + '년은 위 글자로 ' + sipLabel(I.stemSip) + ', 아래 글자로 ' + sipLabel(I.branchSip) + ' 기운이 들어오는 해로, ';
+    s += '천간 ' + sipFull(I.stemSip) + '은 ' + SIP_EXT_DESC[I.stemSip] + ' 지지 ' + sipFull(I.branchSip) + '은 ' + SIP_INT_DESC[I.branchSip] + ' ';
     s += favLine(p, I);
+    s += ' ' + seunNatalLine(p, I) + '. ';
     var cl = clashLine(p, I);
     if (cl) s += ' ' + cl;
     return s.replace(/\s+/g, ' ').trim();
@@ -2135,12 +2258,17 @@
     '관성':'이 자리가 흔들릴 때는 기대와 규칙이 무겁게 눌러 아이가 위축되거나 반항으로 돌아오기 쉽습니다. 기준은 한 가지로 줄이고, 아이가 스스로 지킬 수 있는 범위를 함께 정해 주세요.',
     '인성':'이 자리가 흔들릴 때는 부모가 지쳐 말이 날카로워지고, 아이의 속도에 맞춰 줄 여유가 사라지기 쉽습니다. 부모가 먼저 쉬고 배우며, 아이 이야기를 듣는 시간을 정해 두세요.'
   };
-  var CHILD_COACH_YEAR = {
-    '비겁':'아이보다 부모가 조급해지기 쉬운 해이니 남과 비교하지 말고 아이 속도를 살펴 주세요.',
-    '식상':'아이가 말과 재주를 펼치기 좋은 해이니 관심 가는 일을 먼저 듣고 함께 해 보게 해 주세요.',
-    '재성':'진로의 현실 조건(적성·비용·학교·일자리)을 함께 따져 보기 좋은 해이니 숫자와 조건을 같이 정리해 주세요.',
-    '관성':'아이에게 규칙과 책임이 무거워지기 쉬운 해이니 잔소리 대신 기준 하나를 함께 정하고 지켜 주세요.',
-    '인성':'아이가 배우고 쉬며 방향을 정리하기 좋은 해이니 정보·상담·공부를 함께 찾아 주세요.'
+  var CHILD_COACH_SIP = {
+    '비견':'부모가 자기 주관을 앞세워 아이와 비교하기 쉬운 해이니 남과 비교하지 말고 아이 속도를 살펴 주세요.',
+    '겁재':'경쟁과 비교의 기세가 앞서는 해이니 아이를 남과 재지 말고 기다려 주세요.',
+    '식신':'아이가 말과 재주를 펼치기 좋은 해이니 관심 가는 일을 먼저 듣고 함께 해 보게 해 주세요.',
+    '상관':'아이의 말과 반항이 세지기 쉬운 해이니 맞서지 말고 이유를 끝까지 들어 주세요.',
+    '편재':'진로의 현실 조건(적성·비용·학교·일자리)을 함께 따져 보기 좋은 해이니 숫자와 조건을 같이 정리해 주세요.',
+    '정재':'학비·생활비·진로 조건을 숫자로 함께 정리해 보기 좋은 해이니 서면으로 의논해 주세요.',
+    '편관':'규칙과 책임이 무겁게 눌러 위축·반항이 생기기 쉬운 해이니 기준 하나만 함께 정해 주세요.',
+    '정관':'학교·학업·규율의 자리가 무거워지는 해이니 잔소리 대신 기대를 반 걸음 낮춰 주세요.',
+    '편인':'아이가 생각이 많아지고 마음이 안으로 깊어지는 해이니 대화로 꺼내게 해 주세요.',
+    '정인':'아이가 배우고 쉬며 방향을 정리하기 좋은 해이니 정보·상담·공부를 함께 찾아 주세요.'
   };
   var JOB2930_PARENT = '자녀분이 29~30세에 가까워질수록 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡도록 신중히 도와주시는 게 좋습니다. 이때 잡은 방향이 이후 30년 이상 가는 경우가 많습니다.';
   var JOB2930_SELF = '29~30세에 가까워질수록 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡는 것이 좋습니다. 이때 잡은 방향이 이후 30년 이상 가는 경우가 많습니다.';
@@ -2442,7 +2570,7 @@
   };
   function nowMoodLine(p){
     var I = p.years[0];
-    return '지금 흐르는 시기(' + I.year + ' ' + I.gz + ')는 ' + (SEASON_MOOD[p.monthSeason] || p.monthSeason + ' 계절') + ' 위에서 ' + GRP_FULL[I.stemGrp] + ' 기운이 올라오는 흐름입니다. ' + favLine(p, I);
+    return '지금 흐르는 시기(' + I.year + ' ' + I.gz + ')는 ' + (SEASON_MOOD[p.monthSeason] || p.monthSeason + ' 계절') + ' 위에서 ' + sipFull(I.stemSip) + '·' + sipFull(I.branchSip) + ' 기운이 올라오는 흐름입니다. ' + favLine(p, I);
   }
 
   /* ---------- 무료 풀이 (전문 용어 그대로, 짧고 담백하게) ---------- */
@@ -2677,49 +2805,89 @@
     if (p.ohaeng[ctrl] > 0) return '그해 ' + I.gz + '년은 위 글자로 ' + sipLabel(I.stemSip) + ', 아래 글자로 ' + sipLabel(I.branchSip) + ' 기운이 들어와 사주표의 ' + ctrl + '(' + ELEM_HANJA[ctrl] + ') 기운을 누릅니다.';
     return '그해 ' + I.gz + '년은 위 글자로 ' + sipLabel(I.stemSip) + ', 아래 글자로 ' + sipLabel(I.branchSip) + ' 기운이 들어옵니다.';
   }
-  var ACT_FAV_SIP = {
-    '식신':'꾸준히 만들어 온 것을 밖으로 꺼내 수익·평판으로 바꾸기 좋습니다. 말은 한 박자 늦춰 관계를 다치지 않게 하세요.',
-    '상관':'재주와 말솜씨가 빛나는 해입니다. 다만 윗사람·규율과 부딪히기 쉬우니 표현은 부드럽게 하세요.',
-    '편재':'들어오는 재물의 문이 열립니다. 단기 차익보다 조건을 서면으로 확정하고 확장은 두 걸음만 하세요.',
-    '정재':'꾸준한 소득의 틀이 잡히는 해입니다. 계약·단가·현금 흐름 조건을 서면으로 확정하세요.'
+  /* ---------- 세운 10개 십성별 작용 문장 (천간=겉의 일·명분 / 지지=안의 실질·기반) ---------- */
+  var SIP_EXT_ACT = {
+    'fav': {
+      '비견':'내 주관을 세워 밀고 나가되 동료·지인과의 돈거래는 문서로 분명히 하세요.',
+      '겁재':'밀어붙이는 힘은 좋으나 분탈이 따르니 보증·지인 대출·경쟁 지출을 막으세요.',
+      '식신':'꾸준히 만들어 온 것을 밖으로 꺼내 수익·평판으로 바꾸기 좋습니다.',
+      '상관':'재주와 말솜씨가 빛나되 윗사람·규율과 부딪히지 않게 표현을 부드럽게 하세요.',
+      '편재':'들어오는 재물의 문이 열리나 조건을 서면으로 확정하고 확장은 두 걸음만 하세요.',
+      '정재':'꾸준한 소득의 틀이 잡히니 계약·단가·현금 흐름 조건을 서면으로 확정하세요.',
+      '편관':'책임과 도전이 오르나 맡은 일을 문서화하고 나눠 맡겨 혼자 떠안지 마세요.',
+      '정관':'책임과 직책이 오르니 권한 범위를 문서로 정하고 경계를 분명히 하세요.',
+      '편인':'새 배움과 직관이 열리니 공부·기획에 쓰되 생각만 늘지 않게 끝을 내세요.',
+      '정인':'배움·자격·후원이 들어오니 공부를 시작하거나 몸과 마음을 회복하기 좋습니다.'
+    },
+    'unfav': {
+      '비견':'경쟁과 지출이 커지니 동업·보증·지인 대출을 피하고 고정비부터 줄이세요.',
+      '겁재':'분탈과 다툼이 겹치니 빌려주는 돈은 없다고 보고 큰 지출을 잠그세요.',
+      '식신':'해 오던 일을 차분히 이어 가며 몸과 마음의 소모를 줄이고 확장은 쉬어 두세요.',
+      '상관':'말이 앞서 구설·마찰이 생기기 쉬우니 중요한 말은 한 박자 늦추고 새 일을 줄이세요.',
+      '편재':'돈 문제가 조여 오니 부채와 과시성 지출을 멈추고 현금을 두껍게 두세요.',
+      '정재':'수입과 지출의 균형이 흔들리니 고정비를 점검하고 큰 지출은 한 달 미뤄 두세요.',
+      '편관':'책임·압박이 무거우니 계약 조건과 업무 경계를 분명히 하고 버틸 것과 정리할 것을 가르세요.',
+      '정관':'규율·직책의 압박이 세지니 맡은 범위를 문서화하고 혼자 다 짊어지지 마세요.',
+      '편인':'생각이 많아지고 몸이 처지기 쉬우니 큰 결정은 미루고 휴식·수면·공부에 쓰세요.',
+      '정인':'기대와 의존이 커지기 쉬우니 배움에 머물지 말고 작은 결실부터 밖으로 내세요.'
+    },
+    'mid': {
+      '비견':'오르는 힘을 시작에 쓰되 동료와의 돈거래는 문서로 남기세요.',
+      '겁재':'경쟁심은 일에 쓰고 사적인 승부와 지출은 줄이세요.',
+      '식신':'해 오던 일을 꾸준히 이어 가며 생각을 밖으로 꺼내 보세요.',
+      '상관':'재주를 보여 주되 윗사람과의 말은 부드럽게 하세요.',
+      '편재':'들어오는 돈의 조건을 서면으로 확인하고 지출을 점검하세요.',
+      '정재':'꾸준한 소득의 틀을 점검하세요.',
+      '편관':'책임의 무게를 나눠 맡기고 일정에 여유를 두세요.',
+      '정관':'맡은 자리의 규칙을 정리하고 범위를 분명히 하세요.',
+      '편인':'새 배움을 시작하되 생활 리듬은 흐트러지지 않게 하세요.',
+      '정인':'배움과 휴식의 균형을 맞추며 하던 일도 함께 챙기세요.'
+    }
   };
-  var ACT_UNFAV_SIP = {
-    '식신':'해 오던 일을 차분히 이어 가며 몸과 마음의 소모를 줄이세요. 무리한 확장은 쉬어 두세요.',
-    '상관':'말이 앞서 구설·마찰이 생기기 쉬우니 중요한 말은 한 박자 늦추고 새 프로젝트는 줄이세요.',
-    '편재':'돈 문제가 조여 옵니다. 부채와 과시성 지출을 멈추고 현금을 두껍게 두세요. 빌려주는 돈은 없다고 보세요.',
-    '정재':'수입과 지출의 균형이 흔들립니다. 고정비를 점검하고 큰 지출은 한 달 미뤄 두세요.'
+  var SIP_INT_ACT = {
+    'fav': {
+      '비견':'스스로 서는 기반이 단단해지니 내 힘으로 밀고 나가되 주변과 몫을 나누세요.',
+      '겁재':'안의 기반이 들뜨기 쉬우니 경쟁심은 일에 쓰고 지출은 막으세요.',
+      '식신':'먹고 버는 기반이 안정되어 꾸준히 만들어 온 것이 소득으로 남습니다.',
+      '상관':'표현 욕구를 재주로 풀어내되 말이 앞서지 않게 다스리세요.',
+      '편재':'유동 자금이 움직이니 조건을 서면으로 확정하고 확장은 두 걸음만 하세요.',
+      '정재':'살림 기반이 다져지니 계약·단가·현금 흐름을 서면으로 확정하세요.',
+      '편관':'긴장을 책임감으로 바꿔 맡은 일을 문서화하고 나눠 맡기세요.',
+      '정관':'자리의 기반이 잡히니 권한 범위를 문서로 정하고 경계를 분명히 하세요.',
+      '편인':'생각이 깊어지니 배움·기획으로 이어 가되 끝을 내는 데 집중하세요.',
+      '정인':'회복 기반이 받쳐 주니 공부·자격·휴식으로 실력을 쌓으세요.'
+    },
+    'unfav': {
+      '비견':'안의 기반이 경쟁과 지출로 새기 쉬우니 고정비와 지인 거래를 줄이세요.',
+      '겁재':'안의 기반이 분탈로 흔들리니 보증·지인 대출·큰 지출을 잠그세요.',
+      '식신':'안의 기반이 지치기 쉬우니 해 오던 일을 차분히 이어 가며 무리한 확장은 쉬세요.',
+      '상관':'신경이 곤두서기 쉬우니 중요한 말은 한 박자 늦추고 새 일을 줄이세요.',
+      '편재':'유동 자금이 마르기 쉬우니 부채와 과시성 지출을 멈추고 현금을 두껍게 두세요.',
+      '정재':'살림 기반이 흔들리니 고정비를 점검하고 큰 지출은 한 달 미뤄 두세요.',
+      '편관':'긴장이 기반을 조이니 계약 조건과 업무 경계를 분명히 하고 버틸 것과 정리할 것을 가르세요.',
+      '정관':'자리가 압박으로 느껴지니 맡은 범위를 문서화하고 혼자 다 짊어지지 마세요.',
+      '편인':'생각이 늘고 몸이 처지기 쉬우니 큰 결정은 미루고 휴식·수면에 쓰세요.',
+      '정인':'기대가 커지기 쉬우니 배움에 머물지 말고 작은 결실부터 밖으로 내세요.'
+    },
+    'mid': {
+      '비견':'기반을 다지되 주변과 몫을 나누세요.',
+      '겁재':'경쟁심은 일에 쓰고 사적인 승부와 지출은 줄이세요.',
+      '식신':'기반을 꾸준히 키우며 생각을 밖으로 꺼내 보세요.',
+      '상관':'표현 욕구를 재주로 풀어내되 말은 부드럽게 하세요.',
+      '편재':'유동 자금의 조건을 점검하세요.',
+      '정재':'살림 기반과 소득의 틀을 점검하세요.',
+      '편관':'긴장을 나눠 맡기고 일정에 여유를 두세요.',
+      '정관':'자리의 규칙을 정리하고 범위를 분명히 하세요.',
+      '편인':'생각을 정리하되 생활 리듬은 지키세요.',
+      '정인':'회복 기반을 살리며 하던 일도 함께 챙기세요.'
+    }
   };
-  var ACT_NEUTRAL_SIP = {
-    '식신':'해 오던 일을 꾸준히 이어 가며 생각을 밖으로 꺼내 보세요.',
-    '상관':'재주를 보여 주되 윗사람과의 말은 부드럽게 하세요.',
-    '편재':'들어오는 돈의 조건을 서면으로 확인하고 지출을 점검하세요.',
-    '정재':'꾸준한 소득의 틀을 점검하세요.'
-  };
-  var BRANCH_NOTE_FAV = {
-    '비겁':'가까운 사람의 도움을 받아 보세요',
-    '식상':'생각을 밖으로 꺼내 보세요',
-    '재성':'들어오는 돈의 조건을 확인하세요',
-    '관성':'맡은 자리를 문서로 정리하세요',
-    '인성':'배움과 휴식으로 나를 채우세요'
-  };
-  var BRANCH_NOTE_UNFAV = {
-    '비겁':'고정비와 지인과의 돈거래를 조심하세요',
-    '식상':'말과 아이디어를 절제하세요',
-    '재성':'지출과 부채를 잠그세요',
-    '관성':'책임을 떠안지 말고 경계를 지키세요',
-    '인성':'큰 결정을 미루고 쉬세요'
-  };
-  function actionFor(sip, fav){
-    var grp = GROUP_OF_SIP[sip];
-    if (fav === true) return ACT_FAV_SIP[sip] || ACT_FAV[grp];
-    if (fav === false) return ACT_UNFAV_SIP[sip] || ACT_UNFAV[grp];
-    return ACT_NEUTRAL_SIP[sip] || ACT_NEUTRAL[grp];
-  }
-  function branchNote(I){
-    if (I.branchFav === I.stemFav) return '';
-    if (I.branchFav === false) return ' 아래 글자 ' + I.branch + '(' + I.branchSip + '·' + SIP_SHORT[I.branchSip] + ')의 ' + groupLabel(I.branchGrp) + '이 부담으로 함께 들어오니 ' + BRANCH_NOTE_UNFAV[I.branchGrp] + '.';
-    if (I.branchFav === true) return ' 아래 글자 ' + I.branch + '(' + I.branchSip + '·' + SIP_SHORT[I.branchSip] + ')의 ' + groupLabel(I.branchGrp) + '도 함께 받쳐 주니 ' + BRANCH_NOTE_FAV[I.branchGrp] + '.';
-    return '';
+  function sipFavSlot(fav){ return fav === true ? 'fav' : (fav === false ? 'unfav' : 'mid'); }
+  function seunActionText(p, I){
+    var sf = sipFavSlot(I.stemFav), bf = sipFavSlot(I.branchFav);
+    return '천간 ' + sipFull(I.stemSip) + '(' + elemRole(p, STEM_ELEM[I.stem]) + ') — ' + SIP_EXT_DESC[I.stemSip] + ' ' + SIP_EXT_ACT[sf][I.stemSip] +
+      ' 지지 ' + sipFull(I.branchSip) + '(' + elemRole(p, BRANCH_ELEM[I.branch]) + ') — ' + SIP_INT_DESC[I.branchSip] + ' ' + SIP_INT_ACT[bf][I.branchSip] +
+      ' ' + seunNatalAdvice(p, I) + ' ' + yearComboAdvice(p, I);
   }
 
   /* ---------- 30년 계절 ---------- */
@@ -2833,15 +3001,15 @@
       var I = p.yearsByYear[y];
       var coachText = '';
       if (isChild){
-        var ck = I.stemGrp;
-        if (ck === lastCoach && I.branchGrp !== ck) ck = I.branchGrp;
+        var ck = I.stemSip;
+        if (ck === lastCoach && I.branchSip !== ck) ck = I.branchSip;
         lastCoach = ck;
-        coachText = ' 자녀 소통·진로 코칭 — ' + CHILD_COACH_YEAR[ck];
+        coachText = ' 자녀 소통·진로 코칭 — ' + CHILD_COACH_SIP[ck];
       }
       rows.push({
         year: y, gz: I.gz, sipLine: yearSipLine(p, I),
         cause: yearRelLine(p, I),
-        action: actionFor(I.stemSip, I.stemFav) + branchNote(I) + coachText
+        action: seunActionText(p, I) + coachText
       });
     }
     return {paras: out, rows: rows};
@@ -2897,7 +3065,6 @@
     var segs = [];
     p.years.forEach(function(I){
       var es = [STEM_ELEM[I.stem], BRANCH_ELEM[I.branch]];
-      var rel = gzRelations(p, I.gz);
       var tags = [];
       es.forEach(function(e){
         if (p.lack.indexOf(e) >= 0) tags.push('없던 ' + e + ' 보충');
@@ -2906,10 +3073,10 @@
         if (p.strength !== '중화' && (e === p.gisin || e === p.gusin)) tags.push(elemRole(p, e) + ' 자극');
         if (p.strength !== '중화' && (e === p.yongsin || e === p.huisin)) tags.push(elemRole(p, e) + ' 보탬');
       });
-      if (rel.clashes.length) tags.push(rel.clashes.map(function(x){ return x.split(' ')[0] + ' 충'; }).join('·'));
-      if (rel.haps.length) tags.push(rel.haps.map(function(x){ return x.split(' ')[0] + ' 합'; }).join('·'));
-      if (rel.hyeongs.length) tags.push(rel.hyeongs.map(function(x){ return x.split(' ')[0] + ' 형'; }).join('·'));
-      segs.push(I.year + ' ' + I.gz + ' — ' + (tags.length ? tags.join(', ') : '무난'));
+      var stemRel = seunStemRels(p, I);
+      if (stemRel.length) tags = tags.concat(stemRel);
+      if (I.bok.length) tags.push('원국 ' + I.bok.map(function(l){ return PILLAR_SHORT[l]; }).join('·') + ' 복음(伏吟)');
+      segs.push(I.year + ' ' + I.gz + '(' + I.stemSip + '·' + I.branchSip + ') — ' + (tags.length ? tags.join(', ') : '무난') + ' / ' + seunNatalShort(p, I));
     });
     out.push('세운 2026~2029: ' + segs.join('. ') + '.');
     var close = '대비법 — ';
@@ -3106,23 +3273,92 @@
     else if (rel.hyeongs.length) relS = ' 원국과 ' + rel.hyeongs.join('·') + '이 걸려 마찰·조정이 필요합니다.';
     return '현재 대운 ' + d.gz + '(' + d.age + '~' + (d.age + 9) + '세 ' + d.pos + ')은 ' + (s1 === s2 ? sipFull(s1) : sipFull(s1) + '·' + sipFull(s2)) + '으로 ' + fv + ' 흐름입니다. ' + (act || '') + relS;
   }
+  /* 선택 주제별 세운 10개 십성 작용 — 5그룹이 아니라 십성 하나하나의 결로 쓴다 */
+  var TOPIC_SIP_ACT = {
+    money: {
+      '비견':'재물 — 자기 힘으로 버는 주도권이 오르나 동업·경쟁 지출을 경계하세요.',
+      '겁재':'재물 — 분탈과 경쟁 지출이 앞서니 보증·지인 거래·큰 지출을 막으세요.',
+      '식신':'재물 — 꾸준히 만들어 온 재원이 안정적으로 소득이 됩니다.',
+      '상관':'재물 — 재주와 말로 돈을 만들되 과시성 지출과 구설을 조심하세요.',
+      '편재':'재물 — 활동 자금과 투자의 문이 열리나 단기 차익·과욕을 절제하세요.',
+      '정재':'재물 — 꾸준한 소득의 틀이 잡히니 단가·계약·현금 흐름을 서면으로 확정하세요.',
+      '편관':'재물 — 책임·의무·규제가 돈을 조이니 무리한 확장을 멈추고 방어하세요.',
+      '정관':'재물 — 세금·계약·직책으로 재물을 지키는 규율이 작동합니다.',
+      '편인':'재물 — 새 배움·직관에 돈이 가되 재원이 눌리니 보수적으로 운영하세요.',
+      '정인':'재물 — 자격·후원·안정에 돈이 가되 유동성은 그대로 지키세요.'
+    },
+    career: {
+      '비견':'일 — 자기 주도권과 독립심이 오르나 동료·경쟁과의 역할 다툼을 경계하세요.',
+      '겁재':'일 — 경쟁과 역할 다툼이 커지니 지분·업무 경계를 서면으로 정하세요.',
+      '식신':'일 — 맡은 일을 꾸준히 풀어내고 전문성을 쌓기 좋습니다.',
+      '상관':'일 — 재능과 제안이 빛나나 윗사람·규율과 부딪히기 쉬우니 표현을 다듬으세요.',
+      '편재':'일 — 실적·보상의 문이 열리나 조건을 숫자로 확인하고 과욕은 절제하세요.',
+      '정재':'일 — 꾸준한 성과와 보상이 자리 잡히니 계약·단가를 확정하세요.',
+      '편관':'일 — 책임·도전의 압박이 세지니 일정과 권한 범위를 문서로 정하세요.',
+      '정관':'일 — 직책·이직·승진·계약의 자리가 움직이니 조건과 권한을 확인하세요.',
+      '편인':'일 — 새 분야·자격 공부로 눈을 돌리기 좋으나 현업 집중력은 분산되지 않게 하세요.',
+      '정인':'일 — 자격·학습·후원이 받쳐 주어 이직·전직 준비와 시험에 유리합니다.'
+    },
+    love: {
+      '비견':'관계 — 경쟁·고집이 앞서니 두 사람의 시간과 역할을 나눠 가지세요.',
+      '겁재':'관계 — 질투·주변 변수로 흔들리기 쉬우니 비교와 간섭을 줄이세요.',
+      '식신':'관계 — 다정한 표현과 함께 즐길 거리가 늘어 관계가 부드러워집니다.',
+      '상관':'관계 — 표현이 풍부해지나 말이 앞서 다툼이 생기기 쉬우니 한 박자 늦추세요.',
+      '편재':'관계 — 만남과 현실 조건이 함께 움직이니 조건보다 마음을 먼저 보세요.',
+      '정재':'관계 — 현실 조건과 살림 이야기가 구체화되니 대등하게 의논하세요.',
+      '편관':'관계 — 책임·약속의 부담이 세지니 관계의 이름과 경계를 분명히 하세요.',
+      '정관':'관계 — 약속·혼인·자리 변화가 정돈되니 책임의 범위를 분명히 하세요.',
+      '편인':'관계 — 생각이 안으로 깊어져 오해가 생기기 쉬우니 대화로 꺼내세요.',
+      '정인':'관계 — 보살핌과 이해가 깊어지나 기대가 커지지 않게 균형을 잡으세요.'
+    },
+    health: {
+      '비견':'몸 — 기력은 오르나 과로·경쟁 스트레스에 주의하세요.',
+      '겁재':'몸 — 승부욕·과로로 컨디션이 급히 소모되니 무리한 승부를 절제하세요.',
+      '식신':'몸 — 활동·식욕이 늘어 소화기와 과식·과음을 조심하세요.',
+      '상관':'몸 — 말·표현 활동이 늘고 신경이 곤두서니 수면·수분을 챙기세요.',
+      '편재':'몸 — 일·돈 걱정이 몸으로 오기 쉬우니 소화기·허리를 살피세요.',
+      '정재':'몸 — 생활 리듬과 식사가 규칙적으로 가니 꾸준한 관리가 약이 됩니다.',
+      '편관':'몸 — 긴장·압박이 혈압·심혈관·수면에 쌓이니 일정을 나눠 맡기세요.',
+      '정관':'몸 — 규칙적 생활과 검진이 도움이 되나 책임의 긴장은 풀어 주세요.',
+      '편인':'몸 — 생각이 많아지고 잠이 얕아지니 휴식·호흡으로 풀어 주세요.',
+      '정인':'몸 — 회복·휴식·치료에 유리하니 검진·치료 계획을 세우기 좋습니다.'
+    },
+    year: {
+      '비견':'생활 — 주도권·경쟁·동료의 기운이 오르니 밀고 나가되 지출과 다툼을 관리하세요.',
+      '겁재':'생활 — 경쟁과 분탈의 기운이 앞서니 동업·보증·지인 거래를 피하세요.',
+      '식신':'생활 — 표현·새 시도·재능이 열리니 미뤄 둔 일을 꺼내되 말은 한 박자 늦추세요.',
+      '상관':'생활 — 재주와 말솜씨가 빛나나 윗사람·규율과 부딪히지 않게 표현을 다듬으세요.',
+      '편재':'생활 — 돈·실적의 문이 열리나 조건을 서면으로 확인하고 확장은 한 걸음씩 하세요.',
+      '정재':'생활 — 꾸준한 소득과 결실의 틀이 잡히니 계약·현금 흐름을 확정하세요.',
+      '편관':'생활 — 책임·도전이 무거워지니 맡은 범위를 문서화하고 혼자 떠안지 마세요.',
+      '정관':'생활 — 직책·자리 이동·규율의 기운이 오르니 조건과 권한을 확인하세요.',
+      '편인':'생활 — 배움·직관·휴식이 들어오나 생각만 늘지 않게 몸을 움직이세요.',
+      '정인':'생활 — 배움·후원·회복이 들어오니 자격·공부에 투자하며 다음 판을 준비하세요.'
+    },
+    child: {
+      '비견':'자녀 — 부모가 조급해지고 비교하기 쉬우니 아이 속도를 살피세요.',
+      '겁재':'자녀 — 경쟁·비교가 앞서니 아이를 남과 재지 말고 기다려 주세요.',
+      '식신':'자녀 — 아이의 표현·재능·진로 의사가 드러나니 먼저 듣고 함께 정하세요.',
+      '상관':'자녀 — 아이의 말과 고집이 세지니 맞서지 말고 이유를 들어 주세요.',
+      '편재':'자녀 — 진로의 현실 조건(적성·비용·학교)을 함께 따져 볼 일이 생깁니다.',
+      '정재':'자녀 — 학비·생활비·진로 조건을 숫자로 정리해 함께 의논하세요.',
+      '편관':'자녀 — 규율·학업의 압박이 세지니 기준은 하나로 줄이고 스스로 지키게 하세요.',
+      '정관':'자녀 — 규칙·책임·학교의 자리가 무거워지니 기대를 반 걸음 낮추세요.',
+      '편인':'자녀 — 아이가 생각이 많아지고 마음이 안으로 깊어지니 대화로 꺼내게 하세요.',
+      '정인':'자녀 — 배움·상담·정보 수집에 좋으니 아이 속도에 맞춰 기다려 주세요.'
+    }
+  };
+  function topicSipAct(topic, sip){
+    return (TOPIC_SIP_ACT[topic] && TOPIC_SIP_ACT[topic][sip]) || '';
+  }
   function topicYearAct(p, I, topic){
     var segs = [];
-    var a = topicGroupAct(topic, I.stemGrp);
-    var b = topicGroupAct(topic, I.branchGrp);
-    if (a) segs.push(a);
-    if (b && b !== a) segs.push(b);
-    var rel = gzRelations(p, I.gz);
-    var what = topic === 'health' ? '몸' : (topic === 'love' ? '관계' : (topic === 'child' ? '자녀 문제' : (topic === 'money' ? '자금' : (topic === 'career' ? '일' : '생활'))));
-    if (rel.clashes.length){
-      if (rel.dayHit) segs.push('일주가 충(沖)을 받아 ' + what + '의 중심과 생활 터전이 흔들립니다. 큰 결정은 한 박자 미루고 컨디션을 함께 챙기세요.');
-      else if (rel.monthHit) segs.push('월주가 충(沖)을 받아 직장·사업 기반이나 사회적 자리가 변동합니다. 계약과 조직 변화에 대비하세요.');
-      else segs.push('원국에 충(沖)이 걸려 ' + what + '의 변동·마찰이 생기기 쉬우니 조건을 확인한 뒤 움직이세요.');
-    }
-    if (rel.haps.length) segs.push(topic === 'love' ? '합(合)이 걸려 인연이 묶이거나 성사되는 쪽으로 작용합니다.' : '원국에 합(合)이 걸려 인연·계약이 묶이는 쪽으로 작용합니다. 조건을 확인한 뒤 서명하세요.');
-    if (rel.hyeongs.length) segs.push('형(刑)이 걸려 문서·정산·관계 마찰에 주의해야 합니다. 구두 약속 대신 기록으로 남기세요.');
-    if (rel.bok.length) segs.push('복음(伏吟)이라 예전 자리의 일이 다시 떠오릅니다.');
-    if (!segs.length) segs.push('원국과 직접 충·합 없이 ' + GRP_FULL[I.stemGrp] + ' 기운이 무난히 들어옵니다.');
+    var a = topicSipAct(topic, I.stemSip);
+    var b = topicSipAct(topic, I.branchSip);
+    if (a) segs.push('천간 ' + sipFull(I.stemSip) + '(겉으로 드러나는 일·명분) — ' + SIP_EXT_DESC[I.stemSip] + ' ' + a);
+    if (b) segs.push('지지 ' + sipFull(I.branchSip) + '(안으로 받치는 실질·기반) — ' + SIP_INT_DESC[I.branchSip] + ' ' + b);
+    if (I.bok.length) segs.push('원국 ' + I.bok.map(function(l){ return PILLAR_SHORT[l]; }).join('·') + ' 복음(伏吟)이라 예전 자리의 일이 다시 떠오릅니다.');
+    segs.push(seunNatalAdvice(p, I));
     return segs.join(' ');
   }
   function topicYearRows(p, topic){
@@ -3131,7 +3367,7 @@
         year: I.year, gz: I.gz,
         sipLine: yearSipLine(p, I),
         cause: yearRelLine(p, I),
-        action: topicYearAct(p, I, topic) + ' ' + yearFavAdvice(p, I)
+        action: topicYearAct(p, I, topic) + ' ' + yearComboAdvice(p, I)
       };
     });
   }
@@ -3448,6 +3684,8 @@
     freeReading: freeReading, paidSec1: paidSec1, paidSec2: paidSec2, paidSec3: paidSec3, paidSec4: paidSec4,
     paidSecPast20: paidSecPast20, paidSecGyoun: paidSecGyoun, topicDeepText: topicDeepText,
     topicDeepHTML: topicDeepHTML, topicBody: topicBody, topicLead: topicLead, topicYearRows: topicYearRows, customDeep: customDeep, analyzeCustom: analyzeCustom, gzRelations: gzRelations, yearFavWord: yearFavWord,
+    yearComboAdvice: yearComboAdvice, seunNatalGroups: seunNatalGroups, seunNatalLine: seunNatalLine, seunNatalShort: seunNatalShort, seunActionText: seunActionText, topicYearAct: topicYearAct, seunBranchPairName: seunBranchPairName,
+    TOPIC_SIP_ACT: TOPIC_SIP_ACT, SIP_EXT_DESC: SIP_EXT_DESC, SIP_INT_DESC: SIP_INT_DESC, SIP_EXT_ACT: SIP_EXT_ACT, SIP_INT_ACT: SIP_INT_ACT,
     job2930Blocks: job2930Blocks,
     pairTitle: pairTitle, pairPaid: pairPaid, pairYearRows: pairYearRows, pairElemSupply: pairElemSupply,
     freeLovePair: freeLovePair, freeChildPair: freeChildPair, dayMasterHarmony: dayMasterHarmony,
@@ -4385,7 +4623,8 @@
 
   function freeSummary(p){
     var intro = hon(p) + '은 ' + dayMasterLine(p) + ' 일간으로, ' + p.monthBranch + '(' + BRANCH_KOR[p.monthBranch] + ')월(' + p.monthSeason + ')에 태어난 ' + strengthPhrase(p) + '입니다.';
-    var mood = '지금 흐르는 시기는 ' + (SEASON_MOOD[p.monthSeason] || p.monthSeason + '의 계절') + ' 위에서 「' + GROUP_KEYWORD[p.years[0].stemGrp] + '」 기운이 큰 주제로 올라오는 분위기입니다.';
+    var I0 = p.years[0];
+    var mood = '지금 흐르는 시기는 ' + (SEASON_MOOD[p.monthSeason] || p.monthSeason + '의 계절') + ' 위에서 「' + sipFull(I0.stemSip) + '·' + sipFull(I0.branchSip) + '」 기운이 큰 주제로 올라오는 분위기입니다.';
     return [intro, mood];
   }
 
