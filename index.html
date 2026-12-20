@@ -17,14 +17,14 @@
 <meta property="og:url" content="https://ttbo1234-cell.github.io/saju-season/">
 <meta property="og:title" content="계절사주">
 <meta property="og:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=18">
+<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=19">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="계절사주 — 4계절과 우주의 흐름을 담은 기하학 문양">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="계절사주">
 <meta name="twitter:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=18">
+<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=19">
 <!-- PWA (홈 화면에 추가 · 앱처럼 열기) -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -823,10 +823,6 @@
     padding:6px 12px 2px;
     letter-spacing:-.005em;
   }
-  .job2930{background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;}
-  .job2930:first-of-type{margin-top:0;}
-  .job-who{display:inline-block;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;line-height:1.3;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--line);margin-bottom:6px;}
-  .job2930 p{margin:0;font-size:15px;line-height:1.76;letter-spacing:-.01em;font-weight:500;}
   .prompt-btn{
     display:flex;
     align-items:center;
@@ -1927,7 +1923,7 @@
     var key = o.q || 'money';
     if (key === 'custom' || (txt && key === 'custom')) return {key:'custom', emoji:'📝', label:txt || '직접 입력한 질문', text:txt};
     for (var i = 0; i < QUESTIONS.length; i++){
-      if (QUESTIONS[i].key === key) return {key:key, emoji:QUESTIONS[i].emoji, label:QUESTIONS[i].label, text:''};
+      if (QUESTIONS[i].key === key) return {key:key, emoji:QUESTIONS[i].emoji, label:QUESTIONS[i].label, text:txt};
     }
     if (txt) return {key:'custom', emoji:'📝', label:txt, text:txt};
     return {key:'money', emoji:'💰', label:'재물·자금 흐름', text:''};
@@ -2338,7 +2334,7 @@
     return '기회가 많지만 관리할 곳도 많은 편';
   }
 
-  /* ---------- 자녀·진로 질문과 29~30세 직업 조언 ---------- */
+  /* ---------- 자녀·진로 질문 ---------- */
   var CHILD_SHAKE_POINT = {
     '식상':'자녀와 말이 통하고 재주를 알아보는 자리(식상)',
     '관성':'아이를 이끄는 규율과 책임의 자리(관성)',
@@ -2361,19 +2357,6 @@
     '편인':'대화로 아이 마음을 꺼내게 하세요.',
     '정인':'정보·상담을 함께 찾아 주세요.'
   };
-  var JOB2930_PARENT = '자녀가 29~30세에 가까워질수록 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡도록 도와주세요. 그때 잡은 방향이 이후 30년 이상 갑니다.';
-  var JOB2930_SELF = '29~30세에 가까워질수록 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡는 것이 좋습니다. 그때 잡은 방향이 이후 30년 이상 갑니다.';
-  function job2930Blocks(p){
-    var arr = [];
-    if (p.q.key === 'child') arr.push({who:'부모님께', text:JOB2930_PARENT});
-    if (p.age >= 25 && p.age <= 32) arr.push({who:'본인께', text:'지금 만 ' + p.age + '세입니다. ' + JOB2930_SELF});
-    if (p.q.key === 'child' && p.p2 && p.p2.age >= 25 && p.p2.age <= 32){
-      var cw = (p.p2.name && p.p2.name !== '자녀') ? p.p2.name + ' 님께' : '자녀분께';
-      arr.push({who:cw, text:'지금 만 ' + p.p2.age + '세입니다. ' + JOB2930_SELF});
-    }
-    return arr;
-  }
-
   /* ---------- 두 사람 사주 대조 (상대방·자녀) ---------- */
   var ELEM_FILL_TIP = {
     '목':'산책·등산처럼 나무와 바람을 가까이하는 시간',
@@ -2583,22 +2566,6 @@
       return '생각과 배움이 깊은 편';
     }
     return '세 자리가 고르게 갖춰진 편';
-  }
-  function childAgeJobLine(p2){
-    var a = p2.age;
-    if (a >= 29 && a <= 30){
-      return '자녀분은 지금 만 ' + a + '세로 바로 29~30세 직업 결정 시기에 들어 있습니다. 이때 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡는 것이 이후 30년 이상의 일자리를 좌우하는 경우가 많으니, 부모님은 결정을 대신해 주기보다 정보와 의견을 나눠 주시고 자녀가 신중히 고르도록 지켜봐 주세요.';
-    }
-    if (a >= 25 && a <= 28){
-      return '자녀분은 지금 만 ' + a + '세로 29~30세까지 ' + (29 - a) + '년 남았습니다. 지금은 여러 경험과 적성을 넓혀 보게 하되, 29~30세 무렵에는 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡도록 곁에서 살펴 주시는 게 좋고, 그때 잡은 방향이 이후 30년 이상 가는 경우가 많습니다.';
-    }
-    if (a >= 31 && a <= 32){
-      return '자녀분은 지금 만 ' + a + '세로 29~30세 직업 결정 시기를 막 지난 때입니다. 그때 잡은 방향이 아직 뚜렷하지 않다면 지금이라도 한 가지 직업을 정해 깊게 가는 것이 좋고, 이미 잡았다면 그 길을 이어 가도록 곁에서 지켜봐 주세요.';
-    }
-    if (a < 25){
-      return '자녀분은 지금 만 ' + a + '세로 29~30세까지는 ' + (29 - a) + '년가량 남아 있습니다. 이 시기에는 여러 경험과 배움을 넓혀 주고, 29~30세 무렵에는 여러 일을 전전하기보다 뚜렷한 한 가지 직업을 잡도록 곁에서 살펴 주시는 게 좋습니다 — 그때 잡은 방향이 이후 30년 이상 가는 경우가 많습니다.';
-    }
-    return '자녀분은 지금 만 ' + a + '세로 29~30세 직업 결정 시기는 지났습니다. 그때 잡은 방향이 어떻게 이어지고 있는지 함께 되짚어 보고, 지금 하는 일을 오래 깊게 가져갈 수 있도록 응원해 주세요.';
   }
   function freeLovePair(p){
     var p2 = p.p2, out = [];
@@ -3582,7 +3549,6 @@
       paras.push(daeunTopicText(p, 'child'));
       if (p.p2){
         paras.push('자녀 사주와의 일간 조화·오행 보완·지지 합·충은 아래 「' + pairTitle(p) + '」에서 함께 풉니다.');
-        if (p.p2.age >= 25 && p.p2.age <= 32) paras.push('자녀분 나이(만 ' + p.p2.age + '세)에 맞춘 29~30세 직업 결정 조언은 아래 전용 카드에 정리했습니다.');
       }
       var closeCh = '대비법 — 시주·자녀성이 충(沖)을 받는 해는 아이와 말다툼·진로 갈등이 생기기 쉬우니 잔소리를 줄이고 끝까지 듣고, 합(合)·인성 세운에는 상담·교육·정보를 함께 찾아보기 좋습니다.';
       return {bullets:b, paras:paras, close:closeCh, topic:'child'};
@@ -3741,6 +3707,7 @@
   }
   function glanceQuestionText(p){
     if (p.q.key === 'custom') return p.q.text || p.q.label || '내 질문';
+    if (p.q.text) return p.q.text;
     return p.q.label || '';
   }
   function glanceAnswer(p){
@@ -3947,12 +3914,11 @@
     return html;
   }
   function buildPreview(p){
-    var hasJob = (p.q.key === 'child') || (p.age >= 25 && p.age <= 32);
-    var qtxt = (p.q.key === 'custom') ? (p.q.text || p.q.label || '내 질문') : (p.q.label || '내 질문');
+    var qtxt = (p.q.text || p.q.label || '내 질문');
     var y0 = p.Y || 2026;
     return [
       {no:'①', title:'내 질문에 대한 직접 답변', desc:'「' + qtxt + '」에 원국·대운·오행을 통합해 결론부터 바로 답하는 2~3문단 직답'},
-      {no:'②', title:'가장 잘 풀리는 시기와 ' + y0 + '~' + (y0 + 3) + ' 흐름', desc:'질문의 답이 열리는 시기·달과 해마다 달라지는 10개 십성·원국 합·충·형' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '') + (hasJob ? ' · 29~30세 직업 결정 조언' : '')},
+      {no:'②', title:'가장 잘 풀리는 시기와 ' + y0 + '~' + (y0 + 3) + ' 흐름', desc:'질문의 답이 열리는 시기·달과 해마다 달라지는 10개 십성·원국 합·충·형' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '')},
       {no:'③', title:'지금 할 일·피할 일 핵심 한 줄', desc:'질문에 맞춘 ✅ 지금 할 것과 ⛔ 피할 것, 한 줄씩'},
       {no:'④', title:'마음을 다독이는 한마디', desc:'원국의 기운과 지금 계절 흐름에 맞춘 짧은 응원의 편지'}
     ];
@@ -4035,10 +4001,9 @@
     topicDeepHTML: topicDeepHTML, topicBody: topicBody, topicLead: topicLead, topicYearRows: topicYearRows, customDeep: customDeep, analyzeCustom: analyzeCustom, gzRelations: gzRelations, yearFavWord: yearFavWord,
     yearComboAdvice: yearComboAdvice, seunNatalGroups: seunNatalGroups, seunNatalLine: seunNatalLine, seunNatalShort: seunNatalShort, seunActionText: seunActionText, topicYearAct: topicYearAct, seunBranchPairName: seunBranchPairName,
     TOPIC_SIP_ACT: TOPIC_SIP_ACT, SIP_EXT_DESC: SIP_EXT_DESC, SIP_INT_DESC: SIP_INT_DESC, SIP_EXT_ACT: SIP_EXT_ACT, SIP_INT_ACT: SIP_INT_ACT,
-    job2930Blocks: job2930Blocks,
     pairTitle: pairTitle, pairPaid: pairPaid, pairYearRows: pairYearRows, pairElemSupply: pairElemSupply,
     freeLovePair: freeLovePair, freeChildPair: freeChildPair, dayMasterHarmony: dayMasterHarmony,
-    branchRelationText: branchRelationText, branchPairList: branchPairList, childAgeJobLine: childAgeJobLine, favState: favState,
+    branchRelationText: branchRelationText, branchPairList: branchPairList, favState: favState,
     esc: esc, josa: josa, GZ_KOR: GZ_KOR, STEMS: STEMS, BRANCHES: BRANCHES,
     STEM_ELEM: STEM_ELEM, BRANCH_ELEM: BRANCH_ELEM, ELEM_HANJA: ELEM_HANJA, ELEM_CLASS: ELEM_CLASS, ELEMS: ELEMS,
     STEM_KOR: STEM_KOR, BRANCH_KOR: BRANCH_KOR, HIDDEN: HIDDEN, ZHI_MAIN: ZHI_MAIN, PILLAR_HINT: PILLAR_HINT, HOUR_RANGE: HOUR_RANGE,
@@ -4261,7 +4226,15 @@
   function applyQuestionExample(text){
     if (!text) return;
     el.fQText.value = text;
-    onQTextInput();
+    /* 자녀·연애/궁합 칩이 선택된 상태에서 예시를 누르면, 직접 입력 질문(custom)으로 바꾸지 않고
+       그 칩과 제3자 입력창(열림 상태·입력값)을 그대로 둔다. */
+    if (state.q === 'love' || state.q === 'child'){
+      setLS('sc.p.q', state.q);
+      setLS('sc.p.qtext', text.trim());
+      syncSecondBox();
+    } else {
+      onQTextInput();
+    }
     clearError();
   }
   function setQ(q){
@@ -4906,8 +4879,6 @@
     'mir-y': 'font-size:14.5px;font-weight:800;line-height:1.45;color:#1D2A29;',
     'mir-t': 'font-size:13.5px;color:#4F6462;line-height:1.6;',
     'is-key': 'background:#F1F9F7;border-radius:10px;padding:7px 8px;',
-    job2930: 'background:#F1F9F7;border:1px solid #D9EBE6;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.76;color:#1D2A29;',
-    'job-who': 'display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:9px;line-height:1.3;background:#FDF3EE;color:#9E5030;border:1px solid #D9EBE6;margin:0 0 6px;',
     quote: "margin:16px 0 0;padding:6px 12px 2px;font-family:'Hahmlet',Georgia,'Apple SD Gothic Neo',serif;font-size:14px;color:#4F6462;line-height:1.8;text-align:center;",
     'topic-kicker': 'display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#237A68;color:#FFFFFF;font-size:11.5px;font-weight:800;line-height:1.3;',
     'deep-lead': 'margin:0 0 12px;padding:11px 13px;border-radius:12px;background:#FDF3EE;border:1px solid #D9EBE6;color:#1D2A29;font-size:14px;line-height:1.66;font-weight:600;',
@@ -5975,7 +5946,7 @@
   }
   function buildDirectAnswer(p, qKey, customQ){
     var key = qKey || (p.q && p.q.key) || 'money';
-    var txt = (customQ != null && String(customQ).trim()) ? String(customQ).trim() : ((p.q && p.q.key === 'custom') ? (p.q.text || p.q.label || '') : '');
+    var txt = (customQ != null && String(customQ).trim()) ? String(customQ).trim() : ((p.q && p.q.text) ? (p.q.text || p.q.label || '') : '');
     var intent = daIntent(p, key, txt);
     var topic = daTopicForIntent(p, key, intent, txt);
     var res;
@@ -6009,7 +5980,7 @@
     return res;
   }
   function directYearRows(p, da){
-    da = da || buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    da = da || buildDirectAnswer(p, p.q.key, (p.q.text || ''));
     return p.years.map(function(I){
       var act = topicYearAct(p, I, da.topic);
       var v = daYearVerdict(p, I, da);
@@ -6022,7 +5993,7 @@
     });
   }
   function answerCardHTML(p, exp){
-    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var da = buildDirectAnswer(p, p.q.key, (p.q.text || ''));
     var qtxt = glanceQuestionText(p);
     var html = '<section class="card answer-card" aria-label="질문에 대한 직접 답변">';
     html += '<h2 class="sec-title">🎯 「' + esc(qtxt) + '」에 대한 답변</h2>';
@@ -6043,7 +6014,7 @@
     return html;
   }
   function timingCardHTML(p, exp){
-    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var da = buildDirectAnswer(p, p.q.key, (p.q.text || ''));
     var last = p.years[p.years.length - 1];
     var rows = directYearRows(p, da);
     var html = '<section class="card timing-card" aria-label="시기별 흐름 ' + p.years[0].year + '~' + last.year + '">';
@@ -6169,16 +6140,6 @@
         '</section>';
     }
 
-    var jobBlocks = job2930Blocks(p);
-    if (jobBlocks.length){
-      html += '<section class="card" aria-label="29~30세 직업 결정 조언">' +
-        '<h2 class="sec-title"><span class="sec-no">✦</span> 29~30세 직업 결정 조언</h2>' +
-        jobBlocks.map(function(b){
-          return '<div class="job2930"><span class="job-who">' + esc(b.who) + '</span><p>' + esc(b.text) + '</p></div>';
-        }).join('') +
-        '</section>';
-    }
-
     /* 4. 💌 3번 카드 — 마음을 다독이는 한마디 (짧은 2~3줄 편지) */
     html += letterHTML(p, exp);
 
@@ -6259,9 +6220,6 @@
     '.mir-y{font-size:14.5px;font-weight:800;line-height:1.45;color:#1D2A29;}',
     '.mir-y small{display:block;font-size:11.5px;color:#4F6462;font-weight:600;}',
     '.mir-t{font-size:13.5px;color:#4F6462;line-height:1.6;}',
-    '.job2930{background:#F1F9F7;border:1px solid #D9EBE6;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.76;color:#1D2A29;}',
-    '.job-who{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:9px;line-height:1.3;background:#FDF3EE;color:#9E5030;border:1px solid #D9EBE6;margin:0 0 6px;}',
-    '.job2930 p{margin:0;font-size:15px;line-height:1.76;}',
     '.pillar-summary{display:block;margin:10px 0 0;}',
     '.psum{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#F1F9F7;border:1px solid #D9EBE6;font-size:13px;line-height:1.66;color:#1D2A29;font-weight:600;}',
     '.psum-tag{display:inline-block;margin:0 6px 0 0;padding:2px 8px;border-radius:9px;background:#E4F4F0;color:#175A4D;font-size:11px;font-weight:800;line-height:1.3;}',
@@ -6337,7 +6295,7 @@
     var out = [];
     function line(s){ out.push(s); }
     var qtxt = glanceQuestionText(p);
-    var da = buildDirectAnswer(p, p.q.key, p.q.key === 'custom' ? (p.q.text || '') : '');
+    var da = buildDirectAnswer(p, p.q.key, (p.q.text || ''));
     var last = p.years[p.years.length - 1];
     line('계절사주 · 사주 심화 리포트');
     line(p.name + ' 님 · ' + p.q.emoji + ' ' + p.q.label);
@@ -6364,11 +6322,6 @@
       line('  대응: ' + r.action);
       line('');
     });
-    var jobBlocks = job2930Blocks(p);
-    if (jobBlocks.length){
-      line('■ ✦ 29~30세 직업 결정 조언');
-      jobBlocks.forEach(function(b){ line('[' + b.who + '] ' + b.text); line(''); });
-    }
     if (p.p2){
       var pair = pairPaid(p);
       line('■ ' + pair.title);
