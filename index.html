@@ -1053,7 +1053,7 @@
 
   <nav class="steps" id="tabs" role="tablist" aria-label="단계">
     <button type="button" class="step is-on" id="tabInput" role="tab" aria-selected="true" data-step="input">입력하기</button>
-    <button type="button" class="step" id="tabFree" role="tab" aria-selected="false" data-step="free">무료 맛보기</button>
+    <button type="button" class="step" id="tabFree" role="tab" aria-selected="false" data-step="free">무료 분석</button>
   </nav>
 
   <section id="viewInput" class="view">
@@ -2878,6 +2878,8 @@
   function paidSec4(p){
     var out = [];
     out.push('오행 분포는 ' + ohaengCountsLine(p) + '. ' + ohaengImbalanceLine(p) + ' ' + yongsinLine(p));
+    if (p.strength === '중화') out.push('유리함과 불리함 — 일간이 중화(中和)라 원국 안에서 한 기운이 크게 치우치지 않아, 어떤 기운이 들어오느냐에 따라 유리함과 불리함이 갈립니다.');
+    else out.push('유리함과 불리함 — 원국 기준으로 ' + p.favElems.map(function(e){ return e + '(' + ELEM_HANJA[e] + ')'; }).join('·') + ' 기운이 유리하고, ' + p.unfavElems.map(function(e){ return e + '(' + ELEM_HANJA[e] + ')'; }).join('·') + ' 기운은 부담이 됩니다.');
     out.push(healthDetailLine(p) + ' ' + (SEASON_JEHU[p.monthSeason] || ''));
     if (p.curDaeun){
       var d = p.curDaeun;
@@ -2916,6 +2918,101 @@
     if (under.length) close += HEALTH_INFO[under[0]].underCare + ' ';
     close += '일지·월지가 충(沖)을 받는 해에는 수면·검진 일정을 미리 잡고 무리한 일정을 피하며, 합(合)으로 풀리는 해에 검진·치료·휴식 계획을 밀어붙이기 좋습니다. 몸에 이상이 느껴지면 의료기관에서 먼저 확인하세요.';
     out.push(close);
+    return out;
+  }
+
+  /* ---------- ① 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) ---------- */
+  function past20Segs(p){
+    var fromY = p.Y - 20, toY = p.Y;
+    var segs = [];
+    p.daeun.forEach(function(d, i){
+      var y1 = p.birthY + d.age, y2 = y1 + 9;
+      var a = Math.max(fromY, y1), b = Math.min(toY, y2);
+      if (a > b) return;
+      var s1 = sipseong(p.dayStem, d.gz.charAt(0));
+      var s2 = sipseong(p.dayStem, mainHidden(d.gz.charAt(1)));
+      segs.push({
+        idx: i, gz: d.gz, ageFrom: d.age, ageTo: d.age + 9, from: a, to: b,
+        s1: s1, s2: s2, grp1: GROUP_OF_SIP[s1], grp2: GROUP_OF_SIP[s2],
+        fav: p.evalFav(STEM_ELEM[d.gz.charAt(0)], BRANCH_ELEM[d.gz.charAt(1)]),
+        isCur: i === p.curIdx
+      });
+    });
+    return segs;
+  }
+  function past20SegText(p, s){
+    if (s.from === s.to) return s.from + '년(만 ' + (s.from - p.birthY) + '세) ' + s.gz + ' 대운';
+    return s.from + '~' + s.to + '년(만 ' + (s.from - p.birthY) + '~' + (s.to - p.birthY) + '세) ' + s.gz + ' 대운';
+  }
+  function past20Why(p, s){
+    var grp = s.grp1 === s.grp2 ? grpFull(s.grp1) : grpFull(s.grp1) + '·' + grpFull(s.grp2);
+    return '천간 ' + s.gz.charAt(0) + '(' + sipFull(s.s1) + '·' + s.grp1 + '), 지지 ' + s.gz.charAt(1) + '(' + sipFull(s.s2) + '·' + s.grp2 + ') 기운, 곧 ' + grp + ' 기운이 들어온 시기입니다.';
+  }
+  function paidSecPast20(p){
+    var segs = past20Segs(p);
+    var fromY = p.Y - 20;
+    if (!segs.length){
+      return ['지난 20년(' + fromY + '~' + p.Y + '년)은 아직 대운이 들어오기 전 구간입니다. 이때는 대운보다 해마다 바뀌는 세운과 태어난 달 ' + p.monthGz + '의 기운이 컸던 시기로, 해마다 들어오는 십성에 따라 좋은 해와 버거운 해가 갈렸습니다.'];
+    }
+    var goods = segs.filter(function(s){ return s.fav === '유리'; });
+    var hards = segs.filter(function(s){ return s.fav === '불리'; });
+    var out = [];
+    if (goods.length || hards.length){
+      if (goods.length){
+        var g = goods[0];
+        out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년) 중 흐름이 가장 좋았던 때는 ' + past20SegText(p, g) + '입니다. 이 대운은 ' + past20Why(p, g) + ' ' + (g.isCur ? '지금도 이 대운을 지나는 중이라 그 기운을 이어서 쓸 수 있습니다. ' : '') + groupAction(g.grp2) + (goods.length > 1 ? ' 이 밖에 ' + goods.slice(1).map(function(x){ return x.from + '~' + x.to + '년 ' + x.gz; }).join(' · ') + '도 힘이 되어 주었습니다.' : ''));
+      } else {
+        var gl = segs[segs.length - 1];
+        out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년)에는 기운이 확실히 힘이 되어 주는 대운이 뚜렷하지 않았습니다. ' + past20SegText(p, gl) + ' 무렵이 그나마 무난했던 구간으로, 큰 기복보다 쌓아 온 일의 결실과 주변의 도움으로 버틴 시기로 봅니다.');
+      }
+      if (hards.length){
+        var h = hards[0];
+        var hList = hards.map(function(x){ return past20SegText(p, x); }).join(' · ');
+        out.push('② 힘들었던 점 — 기운이 버거웠던 때는 ' + hList + '입니다. ' + past20Why(p, h) + ' ' + (h.isCur ? '지금도 이 대운을 지나는 중이라 속도를 줄이고 내실을 챙기는 대비가 필요합니다. ' : '그때의 어려움은 지나가는 기운의 순환이었으니, 같은 자리가 다시 오는 해를 미리 알면 훨씬 덜 흔들립니다. ') + groupActionUnfav(h.grp2));
+      } else {
+        out.push('② 힘들었던 점 — 지난 20년은 기신·구신이 겹쳐 크게 꺾인 대운이 없었던 편입니다. 다만 세운이 원국과 충(沖)·형(刑)을 이루는 해에는 짧게 흔들림이 있었을 수 있습니다.');
+      }
+      return out;
+    }
+    var mid = segs[segs.length - 1];
+    out.push('① 좋았던 점 — 지난 20년(' + fromY + '~' + p.Y + '년)은 중화(中和)의 흐름이라 대운이 크게 치우치지 않고 무난하게 지나온 편입니다. ' + past20SegText(p, mid) + '은 ' + past20Why(p, mid) + ' ' + groupAction(mid.grp2) + ' 이 시기 쌓아 둔 경험이 지금의 바탕이 되었습니다.');
+    out.push('② 힘들었던 점 — 큰 대운의 꺾임은 없었지만, 세운이 원국과 충(沖)·형(刑)을 이루어 일이 겹치거나 컨디션이 흔들렸던 해가 있었을 수 있습니다. 그때의 무리가 되풀이되지 않도록 지금의 생활 리듬을 살펴보세요.');
+    return out;
+  }
+
+  /* ---------- ③ 교운기(대운이 바뀌는 시기) 변화요인 ---------- */
+  function daeunSipText(p, gz){
+    var s1 = sipseong(p.dayStem, gz.charAt(0));
+    var s2 = sipseong(p.dayStem, mainHidden(gz.charAt(1)));
+    var g1 = GROUP_OF_SIP[s1], g2 = GROUP_OF_SIP[s2];
+    return '천간 ' + gz.charAt(0) + '(' + sipFull(s1) + '·' + groupLabel(g1) + '), 지지 ' + gz.charAt(1) + '(' + sipFull(s2) + '·' + groupLabel(g2) + ')';
+  }
+  function gyounFavWord(p, gz){
+    var fv = p.evalFav(STEM_ELEM[gz.charAt(0)], BRANCH_ELEM[gz.charAt(1)]);
+    if (fv === '유리') return '나에게 힘을 보태는 유리한 흐름';
+    if (fv === '불리') return '속도를 줄이고 내실을 챙기면 좋은 버거운 흐름';
+    if (fv === '반반') return '기회와 부담이 섞인 흐름';
+    return '치우침 없는 무난한 흐름';
+  }
+  function paidSecGyoun(p){
+    var out = [];
+    var cur = p.curDaeun, nxt = p.nextDaeun;
+    if (cur){
+      var y0 = p.birthY + cur.age;
+      out.push('교운기 변화요인 — 지금은 ' + y0 + '년 만 ' + cur.age + '세에 들어온 ' + cur.gz + ' 대운을 지나는 중입니다. 대운이 바뀌는 교운기에는 그 전후 1~2년에 ' + daeunSipText(p, cur.gz) + ' 기운이 먼저 들어와 삶의 주제를 바꾸어 놓았습니다. ' + (p.Y - y0 <= 2 ? '지금이 교운기를 막 지난 때이니 바뀐 십성의 자리가 몸과 일에 익숙해졌는지 돌아보세요.' : '그때 바뀐 십성의 자리가 지금의 일과 관계에 어떻게 자리 잡았는지 돌아보세요.'));
+    } else {
+      var y1 = p.birthY + p.daeunSu;
+      out.push('교운기 변화요인 — 아직 첫 대운 전이며 ' + y1 + '년 만 ' + p.daeunSu + '세에 ' + p.daeun[0].gz + ' 대운이 시작되는 첫 교운기입니다. 그 전후 1~2년에 ' + daeunSipText(p, p.daeun[0].gz) + ' 기운이 들어와, 태어난 달 ' + p.monthGz + '의 기운에서 ' + grpFull(GROUP_OF_SIP[sipseong(p.dayStem, p.daeun[0].gz.charAt(0))]) + ' 기운으로 삶의 주제가 옮겨 갑니다.');
+    }
+    if (nxt){
+      var yn = p.birthY + nxt.age;
+      var near = yn - p.Y <= 2;
+      var ns1 = sipseong(p.dayStem, nxt.gz.charAt(0));
+      var ns2 = sipseong(p.dayStem, mainHidden(nxt.gz.charAt(1)));
+      var ng1 = GROUP_OF_SIP[ns1], ng2 = GROUP_OF_SIP[ns2];
+      var nGrp = ng1 === ng2 ? grpFull(ng1) : grpFull(ng1) + '·' + grpFull(ng2);
+      out.push((near ? '지금이 교운기입니다 — ' : '다음 교운기 — ') + '다음 대운은 ' + yn + '년 만 ' + nxt.age + '세에 ' + nxt.gz + ' 대운으로 바뀝니다. 바뀌기 1~2년 전부터 ' + daeunSipText(p, nxt.gz) + ' 기운이 먼저 들어와 ' + nGrp + ' 자리가 삶의 주제로 올라오며, ' + gyounFavWord(p, nxt.gz) + '이 됩니다. ' + groupAction(ng2));
+    }
     return out;
   }
 
@@ -3248,7 +3345,8 @@
     var rows = body.rows || topicYearRows(p, body.topic || topic);
     var html = '<section class="card topic-card" aria-label="선택 주제 핵심 심화">';
     html += '<span class="topic-kicker">' + esc(kicker) + '</span>';
-    html += '<h2 class="sec-title"><span class="sec-no">★</span> ' + esc(title) + '</h2>';
+    html += '<h2 class="sec-title"><span class="sec-no">⑤</span> 질문자 선택 질문 및 직접 입력 질문 기준 분석</h2>';
+    html += '<h3 class="sub-title">' + esc(title) + '</h3>';
     html += '<p class="deep-lead">' + esc(lead) + '</p>';
     html += '<ul class="deep-list">' + body.bullets.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     html += '<div class="prose" style="margin-top:12px">' + body.paras.filter(function(t){ return t && String(t).trim(); }).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
@@ -3263,16 +3361,15 @@
     var b = p.curBlock;
     var sh = p.shaken;
     var hasJob = (p.q.key === 'child') || (p.age >= 25 && p.age <= 32);
-    var topicTitle = p.q.key === 'custom' ? '직접 질문 맞춤 심화' : p.q.label + ' 주제 핵심 심화';
     var topicDesc = p.q.key === 'custom'
-      ? '질문의 키워드를 원국 십성·지장간·대운과 ' + p.Y + '~' + (p.Y + 3) + ' 세운의 충·합에 연결한 전용 풀이'
-      : '선택한 주제에 맞춰 원국 십성·지장간·대운과 ' + p.Y + '~' + (p.Y + 3) + ' 세운의 작용을 푼 핵심 심화';
+      ? '직접 입력하신 「' + p.q.text + '」 질문의 키워드를 원국 십성·지장간·대운과 ' + p.Y + '~' + (p.Y + 3) + ' 세운의 충·합에 연결한 전용 풀이'
+      : '선택하신 「' + p.q.label + '」 질문을 원국 십성·지장간·대운과 ' + p.Y + '~' + (p.Y + 3) + ' 세운의 충·합에 맞춰 푼 핵심 심화';
     return [
-      {no:'★', title: topicTitle, desc: topicDesc},
-      {no:'①', title:'30년 계절과 대운이 바뀌는 지점', desc: b.season + ' 계절의 큰 흐름 속에서 지금 어느 구간에 있는지와 다음 대운 전환'},
-      {no:'②', title:'흔들리기 쉬운 자리(십성)의 원인과 앞날 대응', desc: '흔들리는 ' + groupLabel(sh.group) + ' — 원인과 시기별 대응' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '') + (hasJob ? ' · 29~30세 직업 결정 조언' : '')},
-      {no:'③', title:'과거의 흐름이 다시 오는 해 대비', desc: '과거 대운과 같은 간지가 되돌아오는 해와 미리 대비할 시점'},
-      {no:'④', title:'오행 편중과 대운·세운의 충·합 대비', desc: healthShort(p)}
+      {no:'①', title:'과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) 분석', desc:'지난 20년 대운에서 힘이 되었던 때와 버거웠던 때를 십성으로 짚고, 과거의 흐름이 다시 오는 해의 대비까지'},
+      {no:'②', title:'태어난 때부터의 계절 흐름 (30년 기준)', desc:'태어난 때부터 이어지는 ' + b.season + ' 계절의 큰 흐름 속에서 지금 어느 구간에 있는지와 다음 대운 전환'},
+      {no:'③', title:'대운·세운·교운기 시기의 변화요인 (십성)', desc:'흔들리는 ' + groupLabel(sh.group) + '의 원인과 시기별 대응 · 대운이 바뀌는 교운기 변화요인' + (p.q.key === 'child' ? ' · 자녀 소통·진로 코칭' : '') + (hasJob ? ' · 29~30세 직업 결정 조언' : '')},
+      {no:'④', title:'사주 원국 기준 오행의 균형 파악 (유리함과 불리함) 분석', desc: healthShort(p)},
+      {no:'⑤', title:'질문자 선택 질문 및 직접 입력 질문 기준 분석', desc: topicDesc}
     ];
   }
 
@@ -3349,6 +3446,7 @@
   var CORE = {
     compute: compute, computeFacts: compute, termMs: termMs, sipseong: sipseong, yearGz: yearGz, dayGzIdx: dayGzIdx,
     freeReading: freeReading, paidSec1: paidSec1, paidSec2: paidSec2, paidSec3: paidSec3, paidSec4: paidSec4,
+    paidSecPast20: paidSecPast20, paidSecGyoun: paidSecGyoun, topicDeepText: topicDeepText,
     topicDeepHTML: topicDeepHTML, topicBody: topicBody, topicLead: topicLead, topicYearRows: topicYearRows, customDeep: customDeep, analyzeCustom: analyzeCustom, gzRelations: gzRelations, yearFavWord: yearFavWord,
     job2930Blocks: job2930Blocks,
     pairTitle: pairTitle, pairPaid: pairPaid, pairYearRows: pairYearRows, pairElemSupply: pairElemSupply,
@@ -4253,8 +4351,8 @@
     var rows = p.preview.map(function(it){
       return '<li><span class="pno">' + it.no + '</span><div><strong>' + esc(it.title) + '</strong><span class="pdesc">' + esc(it.desc) + '</span></div></li>';
     }).join('');
-    return '<section class="card" aria-label="유료 심화 미리보기">' +
-      '<div class="lockhead"><span class="lockbadge">잠금</span><h2 class="card-title">더 깊게 보시면 이런 답이 나옵니다</h2></div>' +
+    return '<section class="card" aria-label="유료분석 기본항목">' +
+      '<div class="lockhead"><span class="lockbadge">잠금</span><h2 class="card-title">유료분석 기본항목</h2></div>' +
       '<ol class="previews">' + rows + '</ol>' +
       '</section>';
   }
@@ -4319,10 +4417,10 @@
       '<div class="prose">' + freeSummary(p).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
       '</section>';
 
-    /* 긴 무료 맛보기 상세 해석은 버튼을 눌렀을 때만 펼쳐 보여 준다(기본 닫힘) */
-    html += '<button type="button" class="btn block free-detail-toggle" id="freeDetailToggle" data-act="toggleFreeDetail" aria-expanded="false" aria-controls="freeDetailPanel">📖 무료 맛보기 상세 풀이 보기</button>';
-    html += '<section class="card free-detail-panel" id="freeDetailPanel" aria-label="무료 맛보기 상세 풀이" hidden>' +
-      '<div class="card-head"><h2 class="card-title">무료 맛보기 상세 풀이</h2><span class="cap">' + p.Y + '~' + (p.Y + 1) + ' 흐름</span></div>' +
+    /* 긴 무료 분석 상세 해석은 버튼을 눌렀을 때만 펼쳐 보여 준다(기본 닫힘) */
+    html += '<button type="button" class="btn block free-detail-toggle" id="freeDetailToggle" data-act="toggleFreeDetail" aria-expanded="false" aria-controls="freeDetailPanel">📖 무료 분석 상세 풀이 보기</button>';
+    html += '<section class="card free-detail-panel" id="freeDetailPanel" aria-label="무료 분석 상세 풀이" hidden>' +
+      '<div class="card-head"><h2 class="card-title">무료 분석 상세 풀이</h2><span class="cap">' + p.Y + '~' + (p.Y + 1) + ' 흐름</span></div>' +
       '<h3 class="q-title">' + esc(p.q.emoji + ' ' + p.q.label) + '</h3>' +
       '<div class="prose">' + fr.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
       '<p class="note">무료 풀이는 사주표의 기운과 오행, ' + p.Y + '~' + (p.Y + 1) + '년 흐름까지 봅니다.</p>' +
@@ -4342,7 +4440,7 @@
       '<div class="card-head">' +
         '<div class="who"><h2>' + esc(hon(p)) + '의 심화 리포트</h2><p class="meta">' + esc(p.q.emoji + ' ' + p.q.label + ' · ' + metaLine(p)) + '</p></div>' +
       '</div>' +
-      '<p class="lead">무료 풀이에서 미리 보여 드린 ' + (p.p2 ? '다섯 가지' : '네 가지') + '를 하나씩 풀어 드립니다. 흔들리기 쉬운 자리(십성)와 현실의 어려움을 잇고, 과거의 흐름이 다시 돌아올 때 더 잘 준비하도록 돕고, 대운(10년 흐름)을 순풍·역풍에 따른 전략의 시기로 보고, 대운보다 큰 30년 계절의 흐름과 그에 대응하는 자세까지 담았습니다.</p>' +
+      '<p class="lead">무료 분석에서 미리 보여 드린 다섯 가지 기본항목을 하나씩 풀어 드립니다. 과거 20년의 좋았던 점과 힘들었던 점, 태어난 때부터의 30년 계절 흐름, 대운·세운·교운기의 십성 변화요인, 원국 오행의 균형(유리함과 불리함), 그리고 선택·직접 입력하신 질문 기준의 분석까지 담았습니다.</p>' +
       '</section>';
   }
 
@@ -4369,28 +4467,58 @@
     var sec4 = SC.paidSec4(p);
     var html = '';
 
-    /* ① 선택한 질문 주제를 맨 앞 핵심 섹션으로 — 원국 십성·지장간·대운·세운 */
-    html += topicDeepHTML(p);
+    /* ① 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) 분석 */
+    var past20 = paidSecPast20(p);
+    var mirHtml = '';
+    if (p.mirrors.length){
+      mirHtml = '<h3 class="sub-title">과거의 흐름이 다시 오는 해와 앞으로의 대비</h3>' +
+        '<div class="mirs">' + p.mirrors.map(function(m){
+        var isKey = p.keyMirror && m.year === p.keyMirror.year;
+        return '<div class="mir' + (isKey ? ' is-key' : '') + '">' +
+          '<div class="mir-y">' + m.year + '년<small>만 ' + m.age + '세 · ' + esc(m.gz) + '</small></div>' +
+          '<div class="mir-t">' + m.pastFrom + '~' + m.pastTo + '세 ' + esc(m.gz) + ' 대운과 같은 간지 · ' + (p.hasPast ? '그때 ' : '그 대운은 ') + favSegWord(m.pastFav) + (m.bok.length ? ' · ' + esc(m.bok.join('·')) + ' 같은 간지 겹침(복음)' : '') + (m.isCurrent ? ' · 지금 대운과 같은 간지' : '') + '</div>' +
+          '</div>';
+      }).join('') + '</div>';
+    }
+    html += '<section class="card" aria-label="과거 20년 기준 운의 흐름 2가지 분석">' +
+      '<h2 class="sec-title"><span class="sec-no">①</span> 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) 분석</h2>' +
+      '<div class="prose">' + past20.concat(sec3).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      mirHtml +
+      '</section>';
 
-    html += '<section class="card" aria-label="30년 계절과 지금 대운">' +
-      '<h2 class="sec-title"><span class="sec-no">①</span> 30년 계절과 지금 대운의 흐름</h2>' +
+    /* ② 태어난 때부터의 계절 흐름 (30년 기준) */
+    html += '<section class="card" aria-label="태어난 때부터의 계절 흐름 (30년 기준)">' +
+      '<h2 class="sec-title"><span class="sec-no">②</span> 태어난 때부터의 계절 흐름 (30년 기준)</h2>' +
       (exp ? daeunReportHTML(p) : daeunHTML(p)) +
       '<p class="note">대운표 — 10년마다 바뀌는 큰 흐름을 나타냅니다. 세이지색 칸이 지금 흐름입니다.</p>' +
       '<div class="prose" style="margin-top:12px">' + sec1.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
       '</section>';
 
+    /* ③ 대운·세운·교운기 시기의 변화요인 (십성) */
     var rowsHtml = sec2.rows.map(function(r){
       return '<div class="yr">' +
-        '<div class="yr-head"><span class="yr-y">' + r.year + ' ' + esc(r.gz) + '</span><span class="yr-sip">' + esc(r.sipLine) + ' · ' + esc(r.favLine) + '</span></div>' +
+        '<div class="yr-head"><span class="yr-y">' + r.year + ' ' + esc(r.gz) + '</span><span class="yr-sip">' + esc(r.sipLine) + '</span></div>' +
         '<p class="yr-cause">' + esc(r.cause) + '</p>' +
         '<p class="yr-act">' + esc(r.action) + '</p>' +
         '</div>';
     }).join('');
-    html += '<section class="card" aria-label="흔들리기 쉬운 자리와 대응 지침">' +
-      '<h2 class="sec-title"><span class="sec-no">②</span> 흔들리기 쉬운 자리(십성)의 원인과 ' + (p.Y + 1) + '~' + (p.Y + 3) + '년 대응 지침</h2>' +
-      '<div class="prose">' + sec2.paras.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+    var gyoun = paidSecGyoun(p);
+    html += '<section class="card" aria-label="대운·세운·교운기 시기의 변화요인 (십성)">' +
+      '<h2 class="sec-title"><span class="sec-no">③</span> 대운·세운·교운기 시기의 변화요인 (십성)</h2>' +
+      '<div class="prose">' + sec2.paras.concat(gyoun).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      '<h3 class="sub-title">' + (p.Y + 1) + '~' + (p.Y + 3) + '년 세운 변화요인과 대응</h3>' +
       '<div class="yearrows">' + rowsHtml + '</div>' +
       '</section>';
+
+    /* ④ 사주 원국 기준 오행의 균형 파악 (유리함과 불리함) 분석 */
+    html += '<section class="card" aria-label="사주 원국 기준 오행의 균형 파악">' +
+      '<h2 class="sec-title"><span class="sec-no">④</span> 사주 원국 기준 오행의 균형 파악 (유리함과 불리함) 분석</h2>' +
+      (exp ? ohaengReportHTML(p) : ohaengBarsHTML(p)) +
+      '<div class="prose" style="margin-top:12px">' + sec4.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+      '</section>';
+
+    /* ⑤ 질문자 선택 질문 및 직접 입력 질문 기준 분석 (④번 다음) */
+    html += topicDeepHTML(p);
 
     var jobBlocks = job2930Blocks(p);
     if (jobBlocks.length){
@@ -4401,28 +4529,6 @@
         }).join('') +
         '</section>';
     }
-
-    var mirHtml = '';
-    if (p.mirrors.length){
-      mirHtml = '<div class="mirs">' + p.mirrors.map(function(m){
-        var isKey = p.keyMirror && m.year === p.keyMirror.year;
-        return '<div class="mir' + (isKey ? ' is-key' : '') + '">' +
-          '<div class="mir-y">' + m.year + '년<small>만 ' + m.age + '세 · ' + esc(m.gz) + '</small></div>' +
-          '<div class="mir-t">' + m.pastFrom + '~' + m.pastTo + '세 ' + esc(m.gz) + ' 대운과 같은 간지 · ' + (p.hasPast ? '그때 ' : '그 대운은 ') + favSegWord(m.pastFav) + (m.bok.length ? ' · ' + esc(m.bok.join('·')) + ' 같은 간지 겹침(복음)' : '') + (m.isCurrent ? ' · 지금 대운과 같은 간지' : '') + '</div>' +
-          '</div>';
-      }).join('') + '</div>';
-    }
-    html += '<section class="card" aria-label="과거 흐름이 다시 오는 해 대비">' +
-      '<h2 class="sec-title"><span class="sec-no">③</span> 과거의 흐름이 다시 오는 해와 앞으로의 대비</h2>' +
-      '<div class="prose">' + sec3.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-      mirHtml +
-      '</section>';
-
-    html += '<section class="card" aria-label="오행 건강 포인트">' +
-      '<h2 class="sec-title"><span class="sec-no">④</span> 오행이 많고 적음에 따른 건강 포인트</h2>' +
-      (exp ? ohaengReportHTML(p) : ohaengBarsHTML(p)) +
-      '<div class="prose" style="margin-top:12px">' + sec4.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-      '</section>';
 
     if (p.p2){
       var pair = pairPaid(p);
@@ -4454,7 +4560,7 @@
     html += reportToolsHTML(p);
     html += paidSectionsHTML(p);
     html += '<div class="prompt-wrap"><a class="prompt-btn" href="prompt:사주상담 체험판에서 본 무료·유료 리포트 흐름을 다듬고 싶어요">사주상담 체험판 흐름 다듬고 싶어요</a></div>';
-    html += '<div class="actions-row"><button type="button" class="btn" data-act="toFree">무료 맛보기로</button><button type="button" class="btn" data-act="toInput">입력 고치기</button></div>';
+    html += '<div class="actions-row"><button type="button" class="btn" data-act="toFree">무료 분석으로</button><button type="button" class="btn" data-act="toInput">입력 고치기</button></div>';
     html += '<div class="reset-row"><button type="button" class="quiet-btn" data-act="resetAll" aria-label="이 브라우저에 저장된 입력 기록을 모두 지우기">입력 기록 지우기</button></div>';
     return html;
   }
@@ -4561,11 +4667,43 @@
     return html;
   }
 
+  function topicDeepText(p){
+    var topic = p.q.key === 'custom' ? 'custom' : p.q.key;
+    var body, lead, title, kicker;
+    if (topic === 'custom'){
+      var cd = customDeep(p);
+      body = cd.body; lead = cd.lead; title = cd.title; kicker = cd.kicker;
+    } else {
+      body = topicBody(p, topic);
+      lead = topicLead(p, topic);
+      title = p.q.emoji + ' ' + p.q.label + ' — 핵심 심화';
+      kicker = '선택 주제 심화';
+    }
+    var rows = body.rows || topicYearRows(p, body.topic || topic);
+    var out = [];
+    out.push('■ ⑤ 질문자 선택 질문 및 직접 입력 질문 기준 분석');
+    out.push('[' + kicker + '] ' + title);
+    if (lead) out.push(lead);
+    body.bullets.forEach(function(t){ out.push('· ' + t); });
+    body.paras.filter(function(t){ return t && String(t).trim(); }).forEach(function(t){ out.push(t); out.push(''); });
+    out.push('· ' + p.years[0].year + ' ' + p.years[0].gz + '~' + p.years[p.years.length - 1].year + ' ' + p.years[p.years.length - 1].gz + ' 세운 작용과 대응');
+    rows.forEach(function(r){
+      out.push('  ' + r.year + ' ' + r.gz + ' — ' + r.sipLine);
+      out.push('  원인: ' + r.cause);
+      out.push('  대응: ' + r.action);
+      out.push('');
+    });
+    if (body.close) out.push(body.close);
+    return out;
+  }
+
   function reportText(p){
     var sec1 = SC.paidSec1(p);
     var sec2 = SC.paidSec2(p);
     var sec3 = SC.paidSec3(p);
     var sec4 = SC.paidSec4(p);
+    var past20 = SC.paidSecPast20(p);
+    var gyoun = SC.paidSecGyoun(p);
     var out = [];
     function line(s){ out.push(s); }
     line('사주 심화 리포트');
@@ -4579,34 +4717,38 @@
     line(summaryNote(p));
     line(ohaengCountsLine(p));
     line('');
-    line('■ ① 30년 계절과 지금 대운의 흐름');
+    line('■ ① 과거 20년 기준 운의 흐름 2가지 (좋았던 점, 힘들었던 점) 분석');
+    past20.forEach(function(t){ line(t); line(''); });
+    sec3.forEach(function(t){ line(t); line(''); });
+    if (p.mirrors.length){
+      line('· 과거의 흐름이 다시 오는 해와 앞으로의 대비');
+      p.mirrors.forEach(function(m){
+        line('  ' + m.year + '년(만 ' + m.age + '세 · ' + m.gz + ') — ' + m.pastFrom + '~' + m.pastTo + '세 ' + m.gz + ' 대운과 같은 간지 · ' + (p.hasPast ? '그때 ' : '그 대운은 ') + favSegWord(m.pastFav) + (m.bok.length ? ' · ' + m.bok.join('·') + ' 같은 간지 겹침(복음)' : '') + (m.isCurrent ? ' · 지금 대운과 같은 간지' : ''));
+      });
+      line('');
+    }
+    line('■ ② 태어난 때부터의 계절 흐름 (30년 기준)');
     line('[대운표] ' + p.daeun.map(function(d, i){
       return d.age + '~' + (d.age + 9) + '세 ' + d.gz + (SC.GZ_KOR[d.gz] ? '(' + SC.GZ_KOR[d.gz] + ')' : '') + (i === p.curIdx ? ' ← 지금' : '');
     }).join(' · '));
     sec1.forEach(function(t){ line(t); line(''); });
-    line('■ ② 흔들리기 쉬운 자리(십성)의 원인과 ' + (p.Y + 1) + '~' + (p.Y + 3) + '년 대응 지침');
+    line('■ ③ 대운·세운·교운기 시기의 변화요인 (십성)');
     sec2.paras.forEach(function(t){ line(t); line(''); });
+    gyoun.forEach(function(t){ line(t); line(''); });
     sec2.rows.forEach(function(r){
-      line('· ' + r.year + ' ' + r.gz + ' — ' + r.sipLine + ' · ' + r.favLine);
+      line('· ' + r.year + ' ' + r.gz + ' — ' + r.sipLine);
       line('  원인: ' + r.cause);
       line('  대응: ' + r.action);
       line('');
     });
+    line('■ ④ 사주 원국 기준 오행의 균형 파악 (유리함과 불리함) 분석');
+    sec4.forEach(function(t){ line(t); line(''); });
+    topicDeepText(p).forEach(function(t){ line(t); });
     var jobBlocks = job2930Blocks(p);
     if (jobBlocks.length){
       line('■ ✦ 29~30세 직업 결정 조언');
       jobBlocks.forEach(function(b){ line('[' + b.who + '] ' + b.text); line(''); });
     }
-    line('■ ③ 과거의 흐름이 다시 오는 해와 앞으로의 대비');
-    sec3.forEach(function(t){ line(t); line(''); });
-    if (p.mirrors.length){
-      p.mirrors.forEach(function(m){
-        line('· ' + m.year + '년(만 ' + m.age + '세 · ' + m.gz + ') — ' + m.pastFrom + '~' + m.pastTo + '세 ' + m.gz + ' 대운과 같은 간지 · ' + (p.hasPast ? '그때 ' : '그 대운은 ') + favSegWord(m.pastFav) + (m.bok.length ? ' · ' + m.bok.join('·') + ' 같은 간지 겹침(복음)' : '') + (m.isCurrent ? ' · 지금 대운과 같은 간지' : ''));
-      });
-      line('');
-    }
-    line('■ ④ 오행이 많고 적음에 따른 건강 포인트');
-    sec4.forEach(function(t){ line(t); line(''); });
     if (p.p2){
       var pair = pairPaid(p);
       line('■ ' + pair.title);
@@ -4751,7 +4893,7 @@
     }
     p.p2 = p2;
     if (p2 && p.preview){
-      p.preview.push({no:'⑤', title: pairTitle(p), desc: p.q.key === 'child'
+      p.preview.push({no:'⑥', title: pairTitle(p), desc: p.q.key === 'child'
         ? '부모·자녀 오행 보완과 ' + (p.Y + 1) + '~' + (p.Y + 3) + '년 함께 오는 흐름 · 자녀 나이 맞춤 진로 대응'
         : '일간 조화·오행 보완과 ' + (p.Y + 1) + '~' + (p.Y + 3) + '년 두 사람 운이 겹치거나 부딪히는 해 대응'});
     }
@@ -4824,7 +4966,7 @@
     el.viewInput.hidden = step !== 'input';
     el.viewFree.hidden = step !== 'free';
     el.viewPaid.hidden = step !== 'paid';
-    /* 유료 심화 화면에서는 상단 '입력하기 | 무료 맛보기' 탭을 숨겨 리포트에만 시선이 가게 한다 */
+    /* 유료 심화 화면에서는 상단 '입력하기 | 무료 분석' 탭을 숨겨 리포트에만 시선이 가게 한다 */
     if (el.tabsNav) el.tabsNav.hidden = step === 'paid';
     var tabStep = step === 'paid' ? 'free' : step;
     for (var i = 0; i < el.tabs.length; i++){
@@ -4847,7 +4989,7 @@
     state.last = pr;
     el.sampleHint.hidden = true;
     /* 같은 생년월일이고 입장 코드가 유효 기간(오늘·어제) 안이면 질문·성함·제3자 정보를 바꿔도 유료 심화를 그대로 연다.
-       다른 생년월일로 바꿨거나 기간이 지났으면 잠그고 무료 맛보기로 보낸다. */
+       다른 생년월일로 바꿨거나 기간이 지났으면 잠그고 무료 분석으로 보낸다. */
     if (unlockIsValidFor(pr.birth)){
       PAID_UNLOCKED = true;
     } else {
@@ -4924,13 +5066,13 @@
     else if (act === 'toFree') go('free');
     else if (act === 'resetAll') resetAll();
     else if (act === 'toggleFreeDetail'){
-      /* 무료 맛보기 상세 풀이 토글: 누르면 펼치고 다시 누르면 접는다(기본 닫힘) */
+      /* 무료 분석 상세 풀이 토글: 누르면 펼치고 다시 누르면 접는다(기본 닫힘) */
       var detailPanel = document.getElementById('freeDetailPanel');
       if (detailPanel){
         var opening = !!detailPanel.hidden;
         detailPanel.hidden = !opening;
         t.setAttribute('aria-expanded', opening ? 'true' : 'false');
-        t.textContent = opening ? '📖 무료 맛보기 상세 풀이 접기' : '📖 무료 맛보기 상세 풀이 보기';
+        t.textContent = opening ? '📖 무료 분석 상세 풀이 접기' : '📖 무료 분석 상세 풀이 보기';
       }
     }
     else if (act === 'saveReport') handleSaveReport(t);

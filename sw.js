@@ -1,6 +1,6 @@
 /* 내 인생의 계절을 읽다 — PWA 서비스 워커 (오프라인 열람용)
    정적 파일만 캐시합니다. 방문자의 입력값·사주 결과는 어디에도 전송·저장하지 않습니다. */
-var CACHE_NAME = 'saju-season-web-v10';
+var CACHE_NAME = 'saju-season-web-v11';
 var PRECACHE = [
   './',
   './index.html',
