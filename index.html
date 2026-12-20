@@ -5287,7 +5287,7 @@
     return I.year + ' ' + I.gz + '(' + sipFull(I.stemSip) + '·' + sipFull(I.branchSip) + ')는 ' + daYearShort(p, I) + '입니다.';
   }
   function daContrastYearLine(p, I){
-    return I.year + '년 ' + I.gz + daJosa(I.gz, '은', '는') + ' 천간 ' + sipFull(I.stemSip) + '·지지 ' + sipFull(I.branchSip) + '으로 ' + yearFavWord(p, I) + ' 흐름이고, ' + seunNatalShort(p, I) + '입니다.';
+    return I.year + '년 ' + I.gz + daJosa(I.gz, '은', '는') + ' 천간 ' + sipFull(I.stemSip) + '·지지 ' + sipFull(I.branchSip) + josa(I.branchSip, '으로', '로') + ' ' + yearFavWord(p, I) + ' 흐름이고, ' + seunNatalShort(p, I) + '입니다.';
   }
   function daDayRelationYears(p){
     var hap = [], chong = [];
@@ -5580,7 +5580,7 @@
       headline = '올해 ' + p.Y + ' ' + p.years[0].gz + '는 일지와 직접 충·합 없이 ' + yearFavWord(p, p.years[0]) + ' 흐름이라, 서로의 생활 리듬을 맞추며 천천히 마음을 여는 편이 좋습니다.';
     }
     var paras = [];
-    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(L.daySip, '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
       (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 늦거나 스스로 다가가는 쪽이 유리합니다.' : (L.count >= 3 ? '많아 선택지가 많지만 기준이 흐리면 관계가 얽히기 쉽습니다.' : '무난하게 자리합니다.')));
     if (p.curDaeun){
       var d = p.curDaeun, r1 = gzRelations(p, d.gz);
@@ -5598,7 +5598,7 @@
     if (year) headline = '결혼·약속은 ' + (runs.length ? runs[0].text : year + '년') + '에 자리를 잡는 편이 좋습니다.' + (dy.chong.length ? ' 단, ' + dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 충(沖)의 해에는 감정이 오를 때 결론을 미루세요.' : '');
     else headline = '결혼 날을 서두르기보다 ' + dy.chong[0].year + '년 ' + dy.chong[0].gz + ' 충(沖)이 지나간 뒤로 잡는 편이 편안합니다.';
     var paras = [];
-    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(L.daySip, '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
       (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 늦거나 스스로 다가가는 쪽이 유리합니다.' : (L.count >= 3 ? '많아 기준이 분명해야 관계가 깔끔합니다.' : '무난하게 자리합니다.')));
     if (p.p2){
       var N2 = pairOtherName(p);
@@ -5625,7 +5625,7 @@
       headline = '올해는 서두르기보다 서로의 생활 리듬을 맞추며 마음을 여는 편이 좋습니다.';
     }
     var paras = [];
-    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
+    paras.push('일지 ' + p.dayBranch + '에 ' + sipFull(L.daySip) + josa(L.daySip, '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개(' + sipPair(p, L.sg) + ')로 ' +
       (L.count === 0 ? '원국에 뚜렷하지 않아 인연이 애매하게 끊겼다 이어지기 쉬운 자리입니다.' : (L.count >= 3 ? '많아 연락이 오가도 기준이 흐리면 같은 일이 반복되기 쉽습니다.' : '자리하고 있어 한 번의 계기로 다시 이어질 여지는 있습니다.')));
     if (p.curDaeun){
       var r1 = gzRelations(p, p.curDaeun.gz);
@@ -5656,7 +5656,7 @@
         : (L.count === 0 ? '배우자성이 원국에 뚜렷하지 않아 서로 표현이 어긋나는 자리'
         : ('일지 ' + dayBr + '(' + sipFull(L.daySip) + ') — ' + (daDayTrait(L.dgrp) || BRANCH_SIP_STD[L.dgrp])));
       headline = '부딪힘의 핵심은 ' + coreTxt + '입니다.' + (hapRuns.length ? ' 화해의 달은 ' + daRunShort(hapRuns[0]) + '입니다.' : '');
-      paras.push('일지 ' + dayBr + '에 ' + sipFull(L.daySip) + josa(sipFull(L.daySip), '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개로 ' + (L.count === 0 ? '원국에 뚜렷하지 않아 서로 기대를 줄이고 말로 확인하는 쪽이 맞습니다.' : (L.count >= 3 ? '많아 기준을 하나로 좁혀야 갈등이 줄어듭니다.' : '자리하고 있어 대화로 풀어 갈 여지가 충분합니다.')));
+      paras.push('일지 ' + dayBr + '에 ' + sipFull(L.daySip) + josa(L.daySip, '이', '가') + ' 앉아 ' + BRANCH_SIP_STD[L.dgrp] + '. ' + L.sl + '은 ' + L.count + '개로 ' + (L.count === 0 ? '원국에 뚜렷하지 않아 서로 기대를 줄이고 말로 확인하는 쪽이 맞습니다.' : (L.count >= 3 ? '많아 기준을 하나로 좁혀야 갈등이 줄어듭니다.' : '자리하고 있어 대화로 풀어 갈 여지가 충분합니다.')));
       var dy = daDayRelationYears(p);
       paras.push(dy.chong.length ? dy.chong[0].year + '년 ' + dy.chong[0].gz + '에는 일지가 충(沖)을 받아 말다툼이 생기기 쉬우니 그해에는 결론을 하루 미루세요.' : '내년까지 일지를 직접 치는 충(沖)은 없어, 감정이 오를 때 하루 두고 이야기하면 풀립니다.');
     }
@@ -5744,7 +5744,7 @@
       head = '아이 적성은 ' + childTemperament(p2) + ' 쪽이고, 진로 이야기는 ' + (bRuns.length ? daRunShort(bRuns[0]) : bestY.year + '년') + '에 꺼내는 것이 좋습니다.';
     } else {
       var sjTxt = hourPil ? sipFull(hourPil.branchSip) : '';
-      head = cgLabel + '이 ' + c[cg] + '개이고 시주 ' + (hourPil ? hourPil.branch + ' ' + sjTxt : '없음') + (hourPil ? josa(sjTxt, '이라', '라') : '이라') + ' ' +
+      head = cgLabel + '이 ' + c[cg] + '개이고 시주 ' + (hourPil ? hourPil.branch + ' ' + sjTxt : '없음') + (hourPil ? josa(hourPil.branchSip, '이라', '라') : '이라') + ' ' +
         (c[cg] === 0 ? '아이 스스로 방향을 찾을 때까지 지켜봐 주는 쪽이 맞습니다.' : '아이의 재능과 표현을 알아보는 눈이 좋습니다.');
       head += ' 진로 이야기는 ' + (bRuns.length ? daRunShort(bRuns[0]) : bestY.year + '년') + '에 꺼내는 것이 좋습니다.';
     }
