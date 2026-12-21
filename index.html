@@ -17,14 +17,14 @@
 <meta property="og:url" content="https://ttbo1234-cell.github.io/saju-season/">
 <meta property="og:title" content="계절사주">
 <meta property="og:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=19">
+<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=20">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="계절사주 — 4계절과 우주의 흐름을 담은 기하학 문양">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="계절사주">
 <meta name="twitter:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=19">
+<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=20">
 <!-- PWA (홈 화면에 추가 · 앱처럼 열기) -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -794,6 +794,66 @@
   .pay-highlight{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:16px;padding:14px;color:var(--accent-ink);font-size:17px;font-weight:800;line-height:1.5;text-align:center;letter-spacing:-.01em;}
   .pay-guide{margin:0 0 12px;}
   .pay-highlight strong{font-weight:800;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;}
+  /* 2단계 전환: 1단계 버튼을 누르면 [송금 완료 안내 배너 + 2단계 강조], 1단계는 흐리게 */
+  .pay-after-banner{
+    margin:0 0 12px;
+    padding:12px;
+    border-radius:12px;
+    background:#FFF4D2;
+    border:1.5px solid #E9A100;
+    color:#7A4B00;
+    font-size:16px;
+    font-weight:800;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    box-shadow:0 0 0 3px rgba(233,161,0,.16);
+  }
+  .pay-after-banner[hidden]{display:none;}
+  .payblock.is-step2 .pay-guide:not(.pay-after-banner){display:none;}
+  .payblock.is-step2 .pay-step:not(.pay-highlight){background:var(--ground-2);border-color:var(--line-2);}
+  .payblock.is-step2 .btn.key.pay-big{
+    background:var(--fill);
+    border:1px solid var(--line-2);
+    color:var(--quiet);
+    font-size:15px;
+    font-weight:600;
+    min-height:46px;
+    letter-spacing:-.01em;
+    box-shadow:none;
+  }
+  @media (hover:hover){
+    .payblock.is-step2 .btn.key.pay-big:hover{background:var(--fill-2);border-color:var(--line-2);color:var(--text);}
+  }
+  .payblock.is-step2 .pay-highlight{
+    background:#F0FAF6;
+    border:2px solid var(--key);
+    box-shadow:0 0 0 3px rgba(35,122,104,.14),0 10px 24px rgba(35,122,104,.20);
+  }
+  .payblock.is-step2 .btn.key-outline{
+    background:var(--key);
+    border:2px solid var(--key);
+    color:var(--on-key);
+    font-size:18.5px;
+    font-weight:800;
+    min-height:62px;
+    box-shadow:0 6px 18px rgba(35,122,104,.30);
+    animation:payStep2Pulse 1.8s ease-in-out infinite;
+  }
+  @media (hover:hover){
+    .payblock.is-step2 .btn.key-outline:hover{background:var(--key-hover);border-color:var(--key-hover);color:var(--on-key);}
+  }
+  @keyframes payStep2Pulse{
+    0%,100%{box-shadow:0 6px 18px rgba(35,122,104,.30),0 0 0 0 rgba(35,122,104,.38);}
+    50%{box-shadow:0 6px 18px rgba(35,122,104,.30),0 0 0 8px rgba(35,122,104,0);}
+  }
+  @media (prefers-color-scheme: dark){
+    .pay-after-banner{background:#4B3B12;border-color:#F0B93A;color:#FFE08A;box-shadow:0 0 0 3px rgba(240,185,58,.18);}
+    .payblock.is-step2 .pay-highlight{background:#263F3B;border-color:var(--key);box-shadow:0 0 0 3px rgba(123,224,204,.16),0 10px 24px rgba(0,0,0,.28);}
+    .payblock.is-step2 .btn.key-outline{box-shadow:0 6px 18px rgba(0,0,0,.30);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .payblock.is-step2 .btn.key-outline{animation:none;}
+  }
   @media (hover:hover){
     .btn.free-detail-toggle:hover{background:var(--accent-soft);border-color:var(--accent-hover);}
   }
@@ -1259,7 +1319,7 @@
   <section id="viewFree" class="view" hidden>
     <div id="freeBody"></div>
     <section class="card" aria-label="유료 심화 신청">
-      <div class="payblock">
+      <div class="payblock" id="payBlock">
         <h2 class="card-title pay-title">궁금한 점은 유료 심화에서 이어서 풀어 드립니다</h2>
         <ol class="pay-steps">
           <li class="pay-step">
@@ -1268,11 +1328,12 @@
               <span class="price-arrow" aria-hidden="true">→</span>
               <span class="price-now"><small>지인 오픈가</small>9,900원</span>
             </div>
-            <a class="btn key block pay-big" href="https://qr.kakaopay.com/FSqoQoAxp">💛 카카오페이 송금하기 (9,900원)</a>
+            <a class="btn key block pay-big" id="payStep1" href="https://qr.kakaopay.com/FSqoQoAxp">① 카카오페이로 9,900원 송금하기</a>
           </li>
           <li class="pay-step pay-highlight">
             <p class="pay-guide">송금 후 아래 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주시면 바로 열리는 링크를 드립니다</p>
-            <a class="btn key-outline block" href="https://open.kakao.com/o/sqHKL81i">💬 카톡으로 바로 보기 링크 받기</a>
+            <p class="pay-guide pay-after-banner" id="payAfterBanner" role="status" hidden>송금하셨나요? 아래 버튼을 눌러 카톡에 생년월일을 보내 주셔야 리포트를 드릴 수 있어요!</p>
+            <a class="btn key-outline block" id="payStep2" href="https://open.kakao.com/o/sqHKL81i">② 입금 완료 → 카톡으로 리포트 받기 (필수)</a>
           </li>
         </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
@@ -1291,7 +1352,7 @@
         </div>
         <div class="faq-item">
           <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>송금 후 바로 보기 링크는 어떻게 받나요?</span></p>
-          <p class="faq-a">위 <strong>카카오페이 송금</strong> 후 <strong>카톡으로 바로 보기 링크 받기</strong> 버튼을 눌러 성함·생년월일을 보내 주시면 1:1 오픈채팅으로 전용 링크를 드립니다.</p>
+          <p class="faq-a">위 <strong>① 카카오페이로 9,900원 송금하기</strong> 버튼으로 송금하신 뒤 <strong>② 입금 완료 → 카톡으로 리포트 받기 (필수)</strong> 버튼을 눌러 성함·생년월일을 보내 주시면 1:1 오픈채팅으로 전용 링크를 드립니다.</p>
         </div>
         <div class="faq-item">
           <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>입력한 내 정보는 어딘가에 저장되나요?</span></p>
@@ -6516,6 +6577,8 @@
     if (el.sampleHint) el.sampleHint.hidden = true;
     if (el.freeBody) el.freeBody.innerHTML = '';
     if (el.sampleFold) el.sampleFold.open = false;
+    removeSS('sc.payStep1');
+    applyPayStep2(false);
     setStep('input');
     /* 돌아온 새 입력 화면에서 단계 기억도 남기지 않는다(새로고침해도 빈 입력 화면) */
     removeSS('sc.step');
@@ -6552,6 +6615,7 @@
       el.tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     setSS('sc.step', step === 'paid' ? 'free' : step);
+    if (step === 'free') syncPayStep2FromSession();
     try { window.scrollTo(0, 0); } catch(e){}
   }
 
@@ -6637,6 +6701,20 @@
     });
   }
   el.goFree.addEventListener('click', function(){ tryCompute('free'); });
+  /* 1단계 버튼 클릭·탭 복귀 시 2단계 활성 상태로 전환 */
+  var payStep1Link = document.getElementById('payStep1');
+  if (payStep1Link) payStep1Link.addEventListener('click', function(){ rememberPayStep1(); });
+  try{
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function'){
+      window.addEventListener('focus', syncPayStep2FromSession);
+    }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
+      document.addEventListener('visibilitychange', function(){
+        if (document.visibilityState === 'visible') syncPayStep2FromSession();
+      });
+      document.addEventListener('pageshow', function(){ syncPayStep2FromSession(); });
+    }
+  }catch(e){}
   document.addEventListener('click', function(e){
     var t = e.target;
     while (t && t !== document && !(t.getAttribute && t.getAttribute('data-act'))) t = t.parentNode;
@@ -6658,6 +6736,32 @@
     else if (act === 'saveReport') handleSaveReport(t);
     else if (act === 'copyReport') handleCopyReport(t);
   });
+
+  /* ---------- 2단계(카톡 링크 받기) 전환: 1단계 버튼을 누르면 2단계 버튼을 강조한다 ---------- */
+  var payStep2On = false;
+  function applyPayStep2(active){
+    active = !!active;
+    payStep2On = active;
+    var box = document.getElementById('payBlock');
+    if (box){
+      var cls = ' ' + (box.className || '') + ' ';
+      if (active && cls.indexOf(' is-step2 ') < 0){
+        box.className = ((box.className || '') + ' is-step2').replace(/^\s+/, '');
+      } else if (!active && cls.indexOf(' is-step2 ') >= 0){
+        box.className = (box.className || '').replace(/(^|\s)is-step2(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      }
+    }
+    var banner = document.getElementById('payAfterBanner');
+    if (banner) banner.hidden = !active;
+  }
+  function rememberPayStep1(){
+    setSS('sc.payStep1', '1');
+    applyPayStep2(true);
+  }
+  function syncPayStep2FromSession(){
+    if (getSS('sc.payStep1') === '1') applyPayStep2(true);
+    else if (payStep2On) applyPayStep2(false);
+  }
 
   /* ---------- 원클릭 직행 링크: ?b=YYYY-MM-DD&c=XXXXXX ----------
      카톡으로 받은 링크를 누르면 곧바로 유료 리포트를 연다.
