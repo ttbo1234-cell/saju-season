@@ -17,14 +17,14 @@
 <meta property="og:url" content="https://ttbo1234-cell.github.io/saju-season/">
 <meta property="og:title" content="계절사주">
 <meta property="og:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=20">
+<meta property="og:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=21">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="계절사주 — 4계절과 우주의 흐름을 담은 기하학 문양">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="계절사주">
 <meta name="twitter:description" content="계절사주 — 당신의 30년 계절과 지금의 흐름을 쉬운 말로 짚어주는 맞춤 사주 상담">
-<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=20">
+<meta name="twitter:image" content="https://ttbo1234-cell.github.io/saju-season/og-preview.png?v=21">
 <!-- PWA (홈 화면에 추가 · 앱처럼 열기) -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -846,10 +846,37 @@
     0%,100%{box-shadow:0 6px 18px rgba(35,122,104,.30),0 0 0 0 rgba(35,122,104,.38);}
     50%{box-shadow:0 6px 18px rgba(35,122,104,.30),0 0 0 8px rgba(35,122,104,0);}
   }
+  /* v21: ② 버튼의 '여기를 누르세요'를 배지로 강조 — 1단계 전에는 초록 배지, 2단계 활성화에는 노란 배지 */
+  #payStep2 .pay-go{
+    display:inline-block;
+    white-space:nowrap;
+    margin:0 0 0 3px;
+    padding:1px 10px 2px;
+    border-radius:12px;
+    background:var(--key);
+    color:var(--on-key);
+    font-weight:900;
+    letter-spacing:-.01em;
+  }
+  @media (hover:hover){
+    .btn.key-outline:hover #payStep2 .pay-go{background:var(--on-key);color:var(--key);}
+  }
+  .payblock.is-step2 #payStep2 .pay-go{
+    background:#FFE08A;
+    color:#4A3200;
+    box-shadow:0 1px 0 rgba(0,0,0,.10);
+  }
+  @media (hover:hover){
+    .payblock.is-step2 .btn.key-outline:hover #payStep2 .pay-go{background:#FFE08A;color:#4A3200;}
+  }
   @media (prefers-color-scheme: dark){
     .pay-after-banner{background:#4B3B12;border-color:#F0B93A;color:#FFE08A;box-shadow:0 0 0 3px rgba(240,185,58,.18);}
     .payblock.is-step2 .pay-highlight{background:#263F3B;border-color:var(--key);box-shadow:0 0 0 3px rgba(123,224,204,.16),0 10px 24px rgba(0,0,0,.28);}
     .payblock.is-step2 .btn.key-outline{box-shadow:0 6px 18px rgba(0,0,0,.30);}
+    .payblock.is-step2 #payStep2 .pay-go{background:#0E2A26;color:#FFE08A;}
+  }
+  @media (prefers-color-scheme: dark) and (hover:hover){
+    .payblock.is-step2 .btn.key-outline:hover #payStep2 .pay-go{background:#0E2A26;color:#FFE08A;}
   }
   @media (prefers-reduced-motion: reduce){
     .payblock.is-step2 .btn.key-outline{animation:none;}
@@ -1333,7 +1360,7 @@
           <li class="pay-step pay-highlight">
             <p class="pay-guide">송금 후 아래 버튼을 눌러 <strong>성함·생년월일</strong>을 보내 주시면 바로 열리는 링크를 드립니다</p>
             <p class="pay-guide pay-after-banner" id="payAfterBanner" role="status" hidden>송금하셨나요? 아래 버튼을 눌러 카톡에 생년월일을 보내 주셔야 리포트를 드릴 수 있어요!</p>
-            <a class="btn key-outline block" id="payStep2" href="https://open.kakao.com/o/sqHKL81i">② 입금 완료 → 카톡으로 리포트 받기 (필수)</a>
+            <a class="btn key-outline block" id="payStep2" href="https://open.kakao.com/o/sqHKL81i">② 입금 후 👉 <strong class="pay-go">여기를 누르세요</strong></a>
           </li>
         </ol>
         <p class="pay-benefit">📄 유료 심화 리포트는 내 기기에 파일로 저장·복사해 언제든 다시 보실 수 있습니다.</p>
@@ -1352,7 +1379,7 @@
         </div>
         <div class="faq-item">
           <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>송금 후 바로 보기 링크는 어떻게 받나요?</span></p>
-          <p class="faq-a">위 <strong>① 카카오페이로 9,900원 송금하기</strong> 버튼으로 송금하신 뒤 <strong>② 입금 완료 → 카톡으로 리포트 받기 (필수)</strong> 버튼을 눌러 성함·생년월일을 보내 주시면 1:1 오픈채팅으로 전용 링크를 드립니다.</p>
+          <p class="faq-a">위 <strong>① 카카오페이로 9,900원 송금하기</strong> 버튼으로 송금하신 뒤 <strong>② 입금 후 여기를 누르세요</strong> 버튼을 눌러 성함·생년월일을 보내 주시면 1:1 오픈채팅으로 전용 링크를 드립니다.</p>
         </div>
         <div class="faq-item">
           <p class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>입력한 내 정보는 어딘가에 저장되나요?</span></p>
